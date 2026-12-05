@@ -1,0 +1,796 @@
+[
+  {
+    "id": "paket-01",
+    "judul": "Paket 1 – Matematika Diskrit",
+    "file": "PAKET 1 KOMPUTER.pdf",
+    "driveFileId": "1eqFvr3kohDiCdOSpElRYGLg3Av9Foc73",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 1,
+    "punyaPembahasan": false,
+    "topik": [
+      "md"
+    ]
+  },
+  {
+    "id": "paket-02",
+    "judul": "Paket 2 – Teori Bilangan",
+    "file": "PAKET 2 KOMPUTER.pdf",
+    "driveFileId": "1YB-8Spk-79E4sMt3iTMOXthkfAx02yK9",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 2,
+    "punyaPembahasan": false,
+    "topik": [
+      "tb"
+    ]
+  },
+  {
+    "id": "paket-03",
+    "judul": "Paket 3 – Aritmetika",
+    "file": "PAKET 3 KOMPUTER.pdf",
+    "driveFileId": "1VoYamGxcevpiHxtpTxzsS_v9Bb88obze",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 3,
+    "punyaPembahasan": false,
+    "topik": [
+      "aa"
+    ]
+  },
+  {
+    "id": "paket-04",
+    "judul": "Paket 4 – Analitik",
+    "file": "PAKET 4 KOMPUTER.pdf",
+    "driveFileId": "18M6jHb3lrJM_WMvzjHOXetwH3vHIR879",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 4,
+    "punyaPembahasan": false,
+    "topik": [
+      "aa"
+    ]
+  },
+  {
+    "id": "paket-05",
+    "judul": "Paket 5 – Graf",
+    "file": "PAKET 5 KOMPUTER.pdf",
+    "driveFileId": "1ESvWqGJGRb-krAcHz9EC91eF0KjvmzpY",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 5,
+    "punyaPembahasan": false,
+    "topik": [
+      "gr"
+    ]
+  },
+  {
+    "id": "paket-06",
+    "judul": "Paket 6 – Problem Solving Paradigm",
+    "file": "PAKET 6 KOMPUTER.pdf",
+    "driveFileId": "13DQemqjgcTwe6hMfHz5d8zBsQzsadINT",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 6,
+    "punyaPembahasan": false,
+    "topik": [
+      "pa"
+    ]
+  },
+  {
+    "id": "paket-07",
+    "judul": "Paket 7 – Dasar Pemrograman 1",
+    "file": "PAKET 7 KOMPUTER.pdf",
+    "driveFileId": "1mybXFzaKh8gb98H0Qz5ldGN_wrsNsBow",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 7,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "paket-08",
+    "judul": "Paket 8 – Dasar Pemrograman 2",
+    "file": "PAKET 8 KOMPUTER.pdf",
+    "driveFileId": "19YfjVurOBARN-3HEC5fGFHbwas7XFrmq",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 8,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "paket-09",
+    "judul": "Paket 9 – Dasar Pemrograman 3",
+    "file": "PAKET 9 KOMPUTER.pdf",
+    "driveFileId": "1Ou9WReCpCn8uDJAVMhJ7uIcpvGY02gBr",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 9,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "paket-10",
+    "judul": "Paket 10 – Latihan Soal",
+    "file": "PAKET 10 KOMPUTER.pdf",
+    "driveFileId": "1P7KlBXVPxsgmfd32jGAmxC87jHOiAeFt",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 10,
+    "punyaPembahasan": false,
+    "topik": [
+      "campuran"
+    ]
+  },
+  {
+    "id": "paket-11",
+    "judul": "Paket 11 – Aritmetika & Analitika",
+    "file": "PAKET 11 KOMPUTER.pdf",
+    "driveFileId": "1rDz7cW9Jp6HVJvgIbkslcCbRT_4RDO8z",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 11,
+    "punyaPembahasan": false,
+    "topik": [
+      "tb",
+      "aa"
+    ]
+  },
+  {
+    "id": "paket-13",
+    "judul": "Paket 13 – Simulasi 1",
+    "file": "PAKET 13 KOMPUTER.pdf",
+    "driveFileId": "1F0LkUqY_gmw9qaxUIiuEB7967KibC3qM",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 13,
+    "punyaPembahasan": false,
+    "topik": [
+      "simulasi"
+    ]
+  },
+  {
+    "id": "paket-14",
+    "judul": "Paket 14 – Simulasi 2",
+    "file": "PAKET 14 KOMPUTER.pdf",
+    "driveFileId": "1hCmdh31x80Ox1yxf8LeLnvQQJwTDPdQT",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 14,
+    "punyaPembahasan": false,
+    "topik": [
+      "simulasi"
+    ]
+  },
+  {
+    "id": "paket-15",
+    "judul": "Paket 15 – Latihan Soal",
+    "file": "PAKET 15 KOMPUTER.pdf",
+    "driveFileId": "1dzuIFl1iriBm81e__u2lJ3sSw_GxmoPO",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 15,
+    "punyaPembahasan": false,
+    "topik": [
+      "campuran"
+    ]
+  },
+  {
+    "id": "paket-15-pembahasan",
+    "judul": "Paket 15 – Latihan Soal (+ pembahasan)",
+    "file": "PAKET 15 KOMPUTER+PEMBAHASAN.pdf",
+    "driveFileId": "1ZJUmaj2VkImQYLQq5r4OPNSiG-c5aocv",
+    "jenis": "paket",
+    "seri": "Pelatihan Online 2018 Komputer",
+    "nomor": 15,
+    "punyaPembahasan": true,
+    "topik": [
+      "campuran"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-01-perkenalan",
+    "judul": "01 · Perkenalan",
+    "file": "pemrograman-dasar_01-perkenalan.pdf",
+    "driveFileId": "1IkewYdVCrUP9NhfBRBJZFGet4aU8SfMB",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 1,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-02-variabel-tipe-data",
+    "judul": "02 · Variabel tipe data",
+    "file": "pemrograman-dasar_02-variabel-tipe-data.pdf",
+    "driveFileId": "1_F27Flf1PfTTiiz-IUhQpu4FbBGReKmN",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 2,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-03-ekspresi-masukan-keluaran",
+    "judul": "03 · Ekspresi masukan keluaran",
+    "file": "pemrograman-dasar_03-ekspresi-masukan-keluaran.pdf",
+    "driveFileId": "1cESKCGTIw5JF3LSBqJGpJzLSKm8Q95oS",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 3,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-04-penunjang-pemrograman-dasar",
+    "judul": "04 · Penunjang pemrograman dasar",
+    "file": "pemrograman-dasar_04-penunjang-pemrograman-dasar.pdf",
+    "driveFileId": "1ln-WvAgBlUaobxwjSjnDSJ9gMdE-bqrP",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 4,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-05-percabangan",
+    "judul": "05 · Percabangan",
+    "file": "pemrograman-dasar_05-percabangan.pdf",
+    "driveFileId": "104D9TUdq5ScHOKsZo9tQmhYVgpLm76-Y",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 5,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-06-perulangan",
+    "judul": "06 · Perulangan",
+    "file": "pemrograman-dasar_06-perulangan.pdf",
+    "driveFileId": "1TJY73cjyGVEPUprV2fCt6ODIadVcwGyh",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 6,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-07-perulangan-lanjut",
+    "judul": "07 · Perulangan lanjut",
+    "file": "pemrograman-dasar_07-perulangan-lanjut.pdf",
+    "driveFileId": "1nKiyaqPScSYon_W2dObh7pfCVfusS75C",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 7,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-08-analisis-kompleksitas",
+    "judul": "08 · Analisis kompleksitas",
+    "file": "pemrograman-dasar_08-analisis-kompleksitas.pdf",
+    "driveFileId": "1fHzfK9J6xqmYoqfzSfNbLkIBxVdoyHwO",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 8,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-09-array",
+    "judul": "09 · Array",
+    "file": "pemrograman-dasar_09-array.pdf",
+    "driveFileId": "1gI1lpOe1vA9qtGqVuQnt4BBsHpDGhpxK",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 9,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-10-fungsi-prosedur",
+    "judul": "10 · Fungsi prosedur",
+    "file": "pemrograman-dasar_10-fungsi-prosedur.pdf",
+    "driveFileId": "1aKP2M3ZPeh-DbDy2TbiCo1_pTAEI_GyZ",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 10,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-11-pendalaman-string",
+    "judul": "11 · Pendalaman string",
+    "file": "pemrograman-dasar_11-pendalaman-string.pdf",
+    "driveFileId": "1O7V__TWIEg6JL9lMHLn9E66HZUWfuuIX",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 11,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-12-pencarian",
+    "judul": "12 · Pencarian",
+    "file": "pemrograman-dasar_12-pencarian.pdf",
+    "driveFileId": "11ffLX9V9UDzqrpY2LL3eR9TkHdTdrRbf",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 12,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-13-pengurutan",
+    "judul": "13 · Pengurutan",
+    "file": "pemrograman-dasar_13-pengurutan.pdf",
+    "driveFileId": "1lkFWgduF1be5wn0v6wh5rpUR_XXZIcUn",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 13,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-14-rekursi",
+    "judul": "14 · Rekursi",
+    "file": "pemrograman-dasar_14-rekursi.pdf",
+    "driveFileId": "17KDavFmR1d_OX_vSc6rabaH0OXo7mM1I",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 14,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-15-rekursi-lanjut",
+    "judul": "15 · Rekursi lanjut",
+    "file": "pemrograman-dasar_15-rekursi-lanjut.pdf",
+    "driveFileId": "1K2aadPng2U8OhwFz8wwLms3bGgU4rAHd",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (Pascal)",
+    "nomor": 15,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-01-perkenalan",
+    "judul": "01 · Perkenalan",
+    "file": "pemrograman-dasar-cpp_01-perkenalan.pdf",
+    "driveFileId": "1G32IcR5zS5NNrqQCtADz1knWi-FcoyNW",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 1,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-02-variabel-tipe-data",
+    "judul": "02 · Variabel tipe data",
+    "file": "pemrograman-dasar-cpp_02-variabel-tipe-data.pdf",
+    "driveFileId": "1vac9a9M17WI2ti4kwDvca2nua72d6DM6",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 2,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-02-variabel-tipe-data-string",
+    "judul": "02 · Variabel tipe data string",
+    "file": "pemrograman-dasar-cpp_02-variabel-tipe-data-string.pdf",
+    "driveFileId": "1vIZ5CTEZlghb6eP0baA-IO5oh9Cunmoj",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 2,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-03-ekspresi",
+    "judul": "03 · Ekspresi",
+    "file": "pemrograman-dasar-cpp_03-ekspresi.pdf",
+    "driveFileId": "1LoAEdLrgjaavPblhLIXP3ZHdkTzFTCBy",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 3,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-03-masukan-keluaran",
+    "judul": "03 · Masukan keluaran",
+    "file": "pemrograman-dasar-cpp_03-masukan-keluaran.pdf",
+    "driveFileId": "1U-_OJ5FG-gNA7MP2ClPjFECMh47L-Zrd",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 3,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-04-penunjang-pemrograman-dasar",
+    "judul": "04 · Penunjang pemrograman dasar",
+    "file": "pemrograman-dasar-cpp_04-penunjang-pemrograman-dasar.pdf",
+    "driveFileId": "1xkuTeclfJe7VHY_NVmeZVOA4Icp6qCiV",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 4,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-05-percabangan",
+    "judul": "05 · Percabangan",
+    "file": "pemrograman-dasar-cpp_05-percabangan.pdf",
+    "driveFileId": "1_H0_Np08pmcrbfgbfcsjKCpdFiomIeYH",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 5,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-06-perulangan",
+    "judul": "06 · Perulangan",
+    "file": "pemrograman-dasar-cpp_06-perulangan.pdf",
+    "driveFileId": "1njB2QuiVuSe1ScO7F-hCEkJXCM1sOQKL",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 6,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-07-perulangan-lanjut",
+    "judul": "07 · Perulangan lanjut",
+    "file": "pemrograman-dasar-cpp_07-perulangan-lanjut.pdf",
+    "driveFileId": "1RAwtdRmvEK69T2HHze9bbAlx0oyI0bLK",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 7,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-08-analisis-kompleksitas",
+    "judul": "08 · Analisis kompleksitas",
+    "file": "pemrograman-dasar-cpp_08-analisis-kompleksitas.pdf",
+    "driveFileId": "1EDxC3KsaEghMTASxi9OO_mIugyZ1NuYJ",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 8,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-09-array",
+    "judul": "09 · Array",
+    "file": "pemrograman-dasar-cpp_09-array.pdf",
+    "driveFileId": "1RrxtuBb9V_dvtN0pSWRSvQNNJfmbb7Oe",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 9,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-10-fungsi-prosedur",
+    "judul": "10 · Fungsi prosedur",
+    "file": "pemrograman-dasar-cpp_10-fungsi-prosedur.pdf",
+    "driveFileId": "1CKLtYNyRqE3mHwax3aMmZgDCGQJkynoy",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 10,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-11-pendalaman-string",
+    "judul": "11 · Pendalaman string",
+    "file": "pemrograman-dasar-cpp_11-pendalaman-string.pdf",
+    "driveFileId": "1_lPHkFEH5I3poUPatwDKuvaZyKd7kmLC",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 11,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-12-rekursi",
+    "judul": "12 · Rekursi",
+    "file": "pemrograman-dasar-cpp_12-rekursi.pdf",
+    "driveFileId": "1mhKpDCdq3dQIpLVpWiEI68UVJvfR0IqR",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 12,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-dasar-cpp-13-rekursi-lanjut",
+    "judul": "13 · Rekursi lanjut",
+    "file": "pemrograman-dasar-cpp_13-rekursi-lanjut.pdf",
+    "driveFileId": "1e-G-hUbAoLxJNbH7UN2_6NBz4xREZCZ_",
+    "jenis": "modul",
+    "seri": "Pemrograman Dasar (C++)",
+    "nomor": 13,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-01-perkenalan",
+    "judul": "01 · Perkenalan",
+    "file": "pemrograman-kompetitif-dasar_01-perkenalan.pdf",
+    "driveFileId": "1qYHGzlgDr-epJ9lifO9muPtobtpMZjY6",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 1,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-02-matematika-diskret-dasar",
+    "judul": "02 · Matematika diskret dasar",
+    "file": "pemrograman-kompetitif-dasar_02-matematika-diskret-dasar.pdf",
+    "driveFileId": "1Ih-q0X4M1kbnn2wxRLZD9O5JSpkJQKzf",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 2,
+    "punyaPembahasan": false,
+    "topik": [
+      "md"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-02-matematika-diskret-dasar-kombinatorik",
+    "judul": "02 · Matematika diskret dasar kombinatorik",
+    "file": "pemrograman-kompetitif-dasar_02-matematika-diskret-dasar-kombinatorik.pdf",
+    "driveFileId": "1JtK0ztu1zdzKtXAZ4BOLqc53k8xMMjv-",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 2,
+    "punyaPembahasan": false,
+    "topik": [
+      "md"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-03-brute-force",
+    "judul": "03 · Brute force",
+    "file": "pemrograman-kompetitif-dasar_03-brute-force.pdf",
+    "driveFileId": "1OprhLPRIG8eLi21bAW2qg6DuFs36khFU",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 3,
+    "punyaPembahasan": false,
+    "topik": [
+      "pa"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-04-divide-and-conquer",
+    "judul": "04 · Divide and conquer",
+    "file": "pemrograman-kompetitif-dasar_04-divide-and-conquer.pdf",
+    "driveFileId": "1KE1IbZUTdLh13SzcUVHQtiWDaFom0Kv7",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 4,
+    "punyaPembahasan": false,
+    "topik": [
+      "pa"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-04-divide-and-conquer-quicksort",
+    "judul": "04 · Divide and conquer quicksort",
+    "file": "pemrograman-kompetitif-dasar_04-divide-and-conquer-quicksort.pdf",
+    "driveFileId": "1ceIOKPKexaHhzhKkakOpAIHaAMY7t-ph",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 4,
+    "punyaPembahasan": false,
+    "topik": [
+      "pa"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-05-greedy",
+    "judul": "05 · Greedy",
+    "file": "pemrograman-kompetitif-dasar_05-greedy.pdf",
+    "driveFileId": "17AEkKB241-1-BhppcCl3HgS7SFt12-q5",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 5,
+    "punyaPembahasan": false,
+    "topik": [
+      "pa"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-06-dynamic-programming",
+    "judul": "06 · Dynamic programming",
+    "file": "pemrograman-kompetitif-dasar_06-dynamic-programming.pdf",
+    "driveFileId": "1aoYhE1cCpQn1TuqkIAuNSGo-OQGOy1p3",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 6,
+    "punyaPembahasan": false,
+    "topik": [
+      "pa"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-06-dynamic-programming-examples",
+    "judul": "06 · Dynamic programming examples",
+    "file": "pemrograman-kompetitif-dasar_06-dynamic-programming-examples.pdf",
+    "driveFileId": "1bMNkq3i8f7EYy5vpbHj1xaJygZoWgvbe",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 6,
+    "punyaPembahasan": false,
+    "topik": [
+      "pa"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-07-struktur-data-dasar",
+    "judul": "07 · Struktur data dasar",
+    "file": "pemrograman-kompetitif-dasar_07-struktur-data-dasar.pdf",
+    "driveFileId": "1gxTptTE6GlHZVK8obHaoEZHEeJXLuyHO",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 7,
+    "punyaPembahasan": false,
+    "topik": [
+      "sd"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-08-perkenalan-graph",
+    "judul": "08 · Perkenalan graph",
+    "file": "pemrograman-kompetitif-dasar_08-perkenalan-graph.pdf",
+    "driveFileId": "1VDW2sJFEMdeLZeRJ-O3thoQKiZ29AZdG",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 8,
+    "punyaPembahasan": false,
+    "topik": [
+      "gr"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-09-disjoint-set",
+    "judul": "09 · Disjoint set",
+    "file": "pemrograman-kompetitif-dasar_09-disjoint-set.pdf",
+    "driveFileId": "1YQx6k8TVo_UYhjnQ8b07OrM6CeD0RpOz",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 9,
+    "punyaPembahasan": false,
+    "topik": [
+      "sd"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-09-heap",
+    "judul": "09 · Heap",
+    "file": "pemrograman-kompetitif-dasar_09-heap.pdf",
+    "driveFileId": "1dhdPLnlIeP3jJzgcDwJvT8Ouun58CX3D",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 9,
+    "punyaPembahasan": false,
+    "topik": [
+      "sd"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-09-heap-sort",
+    "judul": "09 · Heap sort",
+    "file": "pemrograman-kompetitif-dasar_09-heap-sort.pdf",
+    "driveFileId": "1majEah0svVEE9oeKMhT_FE3zKCFYayxn",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 9,
+    "punyaPembahasan": false,
+    "topik": [
+      "sd"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-10-komputasi-geometri-dasar",
+    "judul": "10 · Komputasi geometri dasar",
+    "file": "pemrograman-kompetitif-dasar_10-komputasi-geometri-dasar.pdf",
+    "driveFileId": "10YFyS26iSZAMtr_HfQtiBHevRDlEpo-A",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 10,
+    "punyaPembahasan": false,
+    "topik": [
+      "aa"
+    ]
+  },
+  {
+    "id": "pemrograman-kompetitif-dasar-11-memenangkan-kompetisi",
+    "judul": "11 · Memenangkan kompetisi",
+    "file": "pemrograman-kompetitif-dasar_11-memenangkan-kompetisi.pdf",
+    "driveFileId": "1VqrEINUhTBvCVQsJLX86KPLuN2my1Jso",
+    "jenis": "modul",
+    "seri": "Pemrograman Kompetitif Dasar",
+    "nomor": 11,
+    "punyaPembahasan": false,
+    "topik": [
+      "al"
+    ]
+  }
+]

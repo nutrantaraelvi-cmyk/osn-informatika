@@ -1,0 +1,61 @@
+[
+  {
+    "id": "m-pa-brute-force",
+    "subtopikId": "pa-brute-force",
+    "sumberId": "pemrograman-kompetitif-dasar-03-brute-force",
+    "judul": "Brute force (complete search) & pruning",
+    "isi": "Brute force adalah **strategi**, bukan algoritma khusus: **coba semua kemungkinan**. Hasilnya pasti benar, tetapi bisa lambat, jadi selalu hitung dulu banyak kemungkinannya.\n\nBanyak kemungkinan yang umum:\n\n- Setiap elemen dipilih/tidak dipilih (subset): $2^N$, dan masih aman untuk $N \\le 20$ sampai $25$\n- Semua urutan (permutasi): $N!$, aman untuk $N \\le 10$\n- Dua indeks bersarang: $N^2$; tiga indeks bersarang: $N^3$\n\n**Pruning** (pemangkasan) membuang cabang yang sudah pasti gagal. Contoh subset sum dengan semua bilangan positif: jika jumlah sementara sudah melebihi $K$, hentikan cabang itu. Pruning mempercepat pada praktiknya, tetapi kompleksitas terburuknya tetap $O(2^N)$.\n\n**Ubah sudut pandang** sebelum menyerah. Soal \"banyak triplet $(p, q, r)$ dengan $p + q + r = 0$, $N \\le 2000$\": tiga loop $O(N^3)$ terlalu lambat. Cukup tentukan $p$ dan $q$, lalu cari $r = -(p+q)$ dengan binary search pada data terurut, sehingga menjadi $O(N^2 \\log N)$.\n\nUrutan berpikir yang disarankan: (1) hitung kompleksitas brute force; (2) jika cukup cepat, langsung pakai; (3) jika tidak, cari observasi untuk mempercepat; (4) baru pikirkan paradigma lain (greedy, DP).\n\nPada soal pilihan ganda OSN-K, brute force juga berarti **mendaftar semua kasus secara sistematis** (urut alfabet atau menaik) agar tidak ada yang terlewat atau terhitung dua kali.",
+    "kode": {
+      "pascal": "function solve(i, sum: longint): boolean;\nbegin\n  if sum > K then begin solve := false; exit; end;  { pruning }\n  if i > N then begin solve := (sum = K); exit; end;\n  solve := solve(i + 1, sum + a[i]) or solve(i + 1, sum);\nend;",
+      "cpp": "bool solve(int i, int sum) {\n  if (sum > K) return false;           // pruning\n  if (i > N) return sum == K;\n  return solve(i + 1, sum + a[i]) || solve(i + 1, sum);\n}"
+    },
+    "contohSoalId": "p03-27"
+  },
+  {
+    "id": "m-pa-greedy",
+    "subtopikId": "pa-greedy",
+    "sumberId": "pemrograman-kompetitif-dasar-05-greedy",
+    "judul": "Greedy: greedy choice & pembuktian dengan contoh tandingan",
+    "isi": "Greedy cocok jika persoalan punya dua sifat: solusi optimal tersusun dari solusi optimal subpersoalan, dan ada **greedy choice**, yaitu satu langkah yang pasti aman diambil sekarang tanpa melihat ke depan.\n\n**Activity selection** (pilih aktivitas sebanyak mungkin yang tidak bertabrakan): urutkan berdasarkan **waktu selesai terkecil**, lalu ambil aktivitas yang mulainya tidak lebih awal dari akhir aktivitas terakhir yang dipilih. Kompleksitas $O(N \\log N)$ karena pengurutan.\n\nDua greedy choice lain terlihat masuk akal tetapi **salah**:\n\n- Mulai paling awal: bisa jadi aktivitas itu sangat panjang dan menyita waktu\n- Durasi paling singkat: bisa jadi aktivitas pendek itu memotong dua aktivitas lain yang sebenarnya bisa diikuti\n\nContoh: $[(1,3), (2,6), (5,7), (8,9)]$ memberi 3 aktivitas, yaitu $(1,3), (5,7), (8,9)$.\n\n**Greedy tidak selalu benar.** Menukar uang Rp12.000:\n\n- Pecahan 5.000, 2.000, 1.000: greedy (ambil terbesar) memberi $5+5+2 = 3$ lembar, dan itu optimal\n- Pecahan 5.000, 4.000, 1.000: greedy memberi $5+5+1+1 = 4$ lembar, padahal $4+4+4 = 3$ lembar. Soal ini harus diselesaikan dengan DP\n\n**Cara menguji greedy:** cari satu **contoh tandingan** (*counterexample*) yang kecil. Satu contoh yang gagal sudah cukup untuk menolak ide itu. Sebaliknya, gagal menemukan contoh tandingan belum membuktikan ide itu benar.\n\nTeknik pembuktian yang umum: *exchange argument* (jika solusi optimal tidak memakai pilihan greedy, tukar satu langkahnya dengan pilihan greedy dan hasilnya tidak lebih buruk).",
+    "kode": {
+      "pascal": "{ a[i].mulai, a[i].selesai; sudah diurutkan menurut selesai }\nterpilih := 0; batas := 1;\nfor i := 1 to N do\n  if a[i].mulai >= batas then begin\n    terpilih := terpilih + 1;\n    batas := a[i].selesai + 1;\n  end;",
+      "cpp": "// a[i] = {mulai, selesai}, sudah diurutkan menurut selesai\nint terpilih = 0, batas = 1;\nfor (int i = 0; i < N; i++) {\n  if (a[i].mulai >= batas) {\n    terpilih++;\n    batas = a[i].selesai + 1;\n  }\n}"
+    },
+    "contohSoalId": "p06-01"
+  },
+  {
+    "id": "m-pa-dp-konsep",
+    "subtopikId": "pa-dp",
+    "sumberId": "pemrograman-kompetitif-dasar-06-dynamic-programming",
+    "judul": "Dynamic programming: rekurens, memoisasi, top-down & bottom-up",
+    "isi": "DP dipakai saat persoalan bisa dipecah menjadi **subpersoalan serupa yang berulang**, dan jawabannya cukup dihitung **sekali** lalu disimpan.\n\nLangkah merumuskan DP:\n\n- **Definisikan fungsi**: apa arti $f(x)$ dan apa saja parameternya (itu disebut *state*)\n- **Pilihan keputusan**: apa yang bisa dilakukan pada langkah pertama? Coba semuanya dan ambil yang terbaik (min/max/jumlah)\n- **Relasi rekurens** dan **base case** (kasus terkecil yang jawabannya langsung diketahui)\n\n**Contoh coin change** (koin minimum untuk membayar $N$ dengan nominal $a_1, \\dots, a_M$):\n\n- Base case: $f(0) = 0$\n- Rekurens: $f(x) = \\min_{a_k \\le x} (f(x - a_k) + 1)$ untuk $x > 0$\n\nUntuk koin 1, 6, 10 tabelnya:\n\n- $x = 0, 1, 2, 3, 4, 5$ → $f = 0, 1, 2, 3, 4, 5$\n- $x = 6, 7, 8, 9$ → $f = 1, 2, 3, 4$\n- $x = 10, 11, 12$ → $f = 1, 2, 2$\n\nJadi $f(12) = 2$ (koin 6 + 6), padahal greedy (ambil 10 dulu) memberi 3 koin (10 + 1 + 1).\n\nTanpa penyimpanan, rekursi memanggil $f$ yang sama berulang kali sehingga **eksponensial** (sekitar $M^N$). Dengan **memoisasi** (catat hasil $f(x)$) atau tabel, tiap $f(x)$ dihitung sekali: $N+1$ nilai × $M$ pilihan = $O(NM)$.\n\nDua cara implementasi, hasilnya sama:\n\n- **Top-down**: rekursi + memo; mudah ditulis dari rumus, hanya menghitung state yang diperlukan\n- **Bottom-up**: loop dari kasus kecil ke besar mengisi \"tabel\"; tanpa overhead rekursi, tetapi urutan pengisian harus benar\n\n**Tips telusur:** pada soal pilihan ganda, isi tabel $f(0), f(1), f(2), \\dots$ dari kecil ke besar di kertas. Itu lebih cepat dan lebih aman daripada menurunkan pohon rekursi.",
+    "kode": {
+      "pascal": "f[0] := 0;\nfor x := 1 to N do begin\n  f[x] := maxlongint;\n  for k := 1 to M do\n    if (a[k] <= x) and (f[x - a[k]] + 1 < f[x]) then\n      f[x] := f[x - a[k]] + 1;\nend;\nwriteln(f[N]);",
+      "cpp": "f[0] = 0;\nfor (int x = 1; x <= N; x++) {\n  f[x] = 1000000000;\n  for (int k = 0; k < M; k++)\n    if (a[k] <= x && f[x - a[k]] + 1 < f[x])\n      f[x] = f[x - a[k]] + 1;\n}\nprintf(\"%d\\n\", f[N]);"
+    },
+    "contohSoalId": "p06-11"
+  },
+  {
+    "id": "m-pa-dp-studi-kasus",
+    "subtopikId": "pa-dp",
+    "sumberId": "pemrograman-kompetitif-dasar-06-dynamic-programming-examples",
+    "judul": "DP studi kasus: knapsack & memotong kayu",
+    "isi": "**Knapsack 0/1.** $N$ barang, barang ke-$i$ berharga $v_i$ dan berat $w_i$; tas berkapasitas $G$. Maksimalkan total harga dengan berat total paling banyak $G$. Untuk tiap barang ada dua pilihan, ambil atau tidak:\n\n- Base case: $dp(0, c) = 0$\n- Jika $c < w_i$: $dp(i, c) = dp(i-1, c)$\n- Jika $c \\ge w_i$: $dp(i, c) = \\max(dp(i-1, c), dp(i-1, c - w_i) + v_i)$\n\nState $dp(i, c)$ berarti harga maksimum memakai barang $1..i$ dengan sisa kapasitas $c$. Banyak state $N \\times G$, tiap state $O(1)$, sehingga total $O(NG)$. Contoh: barang (harga, berat) = (6,2), (10,3), (12,4), kapasitas 5 → jawabannya 16 (ambil barang 1 dan 2).\n\n**Memotong kayu** (UVa 10003). Kayu panjang $M$ dipotong di titik $L_1 < \\dots < L_N$; biaya satu pemotongan = panjang kayu yang dipotong. Cari total biaya minimum. Dengan $L_0 = 0$ dan $L_{N+1} = M$:\n\n- Base case: $dp(l, r) = 0$ jika $l > r$\n- Rekurens: $dp(l, r) = \\min_{l \\le m \\le r} (dp(l, m-1) + dp(m+1, r) + L_{r+1} - L_{l-1})$\n\nArtinya: titik $m$ dipotong **pertama** pada potongan yang memuat titik $l..r$. State $O(N^2)$, tiap state $O(N)$, jadi $O(N^3)$.\n\n- Kayu 10 m dengan titik 2, 4, 7: memotong 2-4-7 berurutan butuh $10+8+6 = 24$, sedangkan 4-2-7 butuh $10+4+6 = 20$ (minimum)\n- **Greedy gagal di sini**: memotong \"di tengah\" bukan selalu terbaik. Untuk $M = 2000$ dan $L = [1,2,3,4,5,1000]$, jawaban optimal 3012\n\n**Urutan pengisian tabel bottom-up tidak selalu biasa.** Pada kayu, \"kasus kecil\" berarti sedikit titik potong, jadi isi berdasarkan selisih $r - l$: $dp[1][1], dp[2][2], \\dots$, lalu $dp[1][2], dp[2][3], \\dots$. Jika urutannya salah, nilai yang dibutuhkan belum tersedia dan hasilnya salah.",
+    "kode": {
+      "pascal": "{ knapsack 0/1: dp[i, c] }\nfor i := 1 to N do\n  for c := 0 to G do begin\n    dp[i, c] := dp[i - 1, c];\n    if (c >= w[i]) and (dp[i - 1, c - w[i]] + v[i] > dp[i, c]) then\n      dp[i, c] := dp[i - 1, c - w[i]] + v[i];\n  end;\n{ jawaban: dp[N, G] }",
+      "cpp": "// knapsack 0/1: dp[i][c], i = 0..N, c = 0..G\nfor (int i = 1; i <= N; i++)\n  for (int c = 0; c <= G; c++) {\n    dp[i][c] = dp[i - 1][c];\n    if (c >= w[i])\n      dp[i][c] = max(dp[i][c], dp[i - 1][c - w[i]] + v[i]);\n  }\n// jawaban: dp[N][G]"
+    },
+    "contohSoalId": "p05-26"
+  },
+  {
+    "id": "m-pa-dnc",
+    "subtopikId": "pa-dnc",
+    "sumberId": "pemrograman-kompetitif-dasar-04-divide-and-conquer",
+    "judul": "Divide and conquer: merge sort & quicksort",
+    "isi": "Tiga tahap: **divide** (bagi masalah menjadi bagian yang lebih kecil dan serupa), **conquer** (selesaikan bagian yang sudah cukup kecil), **combine** (gabungkan hasilnya).\n\n**Merge sort** $O(N \\log N)$: bagi array menjadi dua, urutkan masing-masing secara rekursif, lalu gabungkan dua array terurut dalam $O(|A| + |B|)$ dengan dua penunjuk. Kedalaman rekursi $O(\\log N)$ dan tiap kedalaman total $O(N)$. Merge sort bersifat **stable** (elemen bernilai sama tidak berubah urutan relatifnya).\n\n**Quicksort**: pilih pivot, **partisi** array agar elemen $\\le$ pivot di kiri dan $>$ pivot di kanan (partisi Hoare dengan dua penunjuk dari ujung), lalu urutkan kiri dan kanan secara rekursif.\n\n- Rata-rata dan kasus terbaik: $O(N \\log N)$ (pivot membagi hampir sama besar)\n- Kasus terburuk: $O(N^2)$ (pivot selalu terkecil/terbesar, misalnya pivot elemen pertama pada data yang sudah terurut)\n- Quicksort **tidak stable**; pemilihan pivot di tengah atau acak menghindari kasus terburuk pada data terurut\n\n**Divide and conquer tidak selalu mempercepat.** Mencari nilai maksimum dengan membagi dua array tetap $O(N)$ (sekitar $2N$ operasi), tidak lebih baik daripada satu loop biasa.\n\nCiri soal yang cocok: masalah dapat dibelah menjadi bagian yang serupa, dan hasil bagian dapat digabungkan. Contoh lain: binary search ($O(\\log N)$, hanya satu bagian yang dilanjutkan) dan menimbang koin palsu dengan neraca (tiap penimbangan membagi kandidat menjadi tiga kelompok).\n\n**Tips telusur:** soal pengurutan sering bertanya isi array **setelah satu langkah partisi** atau setelah beberapa tingkat rekursi. Simulasikan penunjang kiri dan kanan langkah demi langkah, jangan langsung membayangkan hasil akhirnya.",
+    "kode": {
+      "cpp": "void mergeSort(int l, int r) {          // urutkan arr[l..r]\n  if (l >= r) return;                    // conquer: 1 elemen sudah terurut\n  int m = (l + r) / 2;\n  mergeSort(l, m);                       // divide\n  mergeSort(m + 1, r);\n  int i = l, j = m + 1, k = l;           // combine: gabung dua bagian terurut\n  while (i <= m && j <= r) tmp[k++] = (arr[i] <= arr[j]) ? arr[i++] : arr[j++];\n  while (i <= m) tmp[k++] = arr[i++];\n  while (j <= r) tmp[k++] = arr[j++];\n  for (k = l; k <= r; k++) arr[k] = tmp[k];\n}"
+    },
+    "contohSoalId": "p10-04"
+  }
+]

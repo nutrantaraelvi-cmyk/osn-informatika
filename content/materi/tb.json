@@ -1,0 +1,58 @@
+[
+  {
+    "id": "m-tb-prima",
+    "subtopikId": "tb-prima",
+    "sumberId": "pemrograman-kompetitif-dasar-02-matematika-diskret-dasar",
+    "judul": "Bilangan prima: uji keprimaan & Sieve of Eratosthenes",
+    "isi": "Bilangan **prima** punya tepat dua faktor positif: 1 dan dirinya sendiri (2, 3, 5, 7, 11, …). Angka 1 **bukan** prima, dan 2 adalah satu-satunya prima genap.\n\n**Uji keprimaan cepat:** cukup coba pembagi dari 2 sampai $\\sqrt{N}$. Alasannya, jika $N = a \\times b$ dengan $a \\le b$, maka $a \\le \\sqrt{N}$. Jadi kalau tidak ada pembagi sampai $\\sqrt{N}$, pasti tidak ada pembagi sama sekali. Kompleksitas $O(\\sqrt{N})$.\n\nContoh: apakah 221 prima? $\\sqrt{221} \\approx 14{,}9$, jadi cukup cek 2, 3, 5, 7, 11, 13. Ternyata $221 = 13 \\times 17$, jadi bukan prima.\n\n**Sieve of Eratosthenes** mencari semua prima $\\le N$: mulai dari 2, coret semua kelipatannya; angka berikutnya yang belum dicoret pasti prima, lalu coret kelipatannya, dan seterusnya. Pencoretan boleh dimulai dari $i \\times i$, karena $2i, 3i, \\dots$ sudah dicoret oleh prima yang lebih kecil. Kompleksitas $O(N \\log \\log N)$.\n\nFakta yang sering berguna: ada 25 prima di bawah 100, dan setiap prima $> 3$ berbentuk $6k \\pm 1$.",
+    "kode": {
+      "pascal": "function prima(n: longint): boolean;\nvar i: longint;\nbegin\n  prima := n >= 2;\n  i := 2;\n  while i * i <= n do begin\n    if n mod i = 0 then begin prima := false; exit; end;\n    i := i + 1;\n  end;\nend;",
+      "cpp": "bool prima(long long n) {\n  if (n < 2) return false;\n  for (long long i = 2; i * i <= n; i++)\n    if (n % i == 0) return false;\n  return true;\n}\n\n// Sieve: coret[x] = true jika x bukan prima\nvector<bool> coret(N + 1, false);\nfor (int i = 2; i * i <= N; i++)\n  if (!coret[i])\n    for (int j = i * i; j <= N; j += i) coret[j] = true;"
+    },
+    "contohSoalId": "p02-01"
+  },
+  {
+    "id": "m-tb-fpb",
+    "subtopikId": "tb-fpb",
+    "sumberId": "paket-02",
+    "judul": "FPB, KPK & algoritma Euclid",
+    "isi": "**Lewat faktorisasi prima:** FPB memakai pangkat **terkecil** dari setiap prima, KPK memakai pangkat **terbesar**.\n\nContoh: $4725 = 3^3 \\cdot 5^2 \\cdot 7$ dan $7875 = 3^2 \\cdot 5^3 \\cdot 7$, sehingga FPB $= 3^2 \\cdot 5^2 \\cdot 7 = 1575$ dan KPK $= 3^3 \\cdot 5^3 \\cdot 7 = 23625$.\n\n**Algoritma Euclid** jauh lebih cepat: $\\text{FPB}(a, b) = \\text{FPB}(b, a \\bmod b)$, berhenti saat $b = 0$ (jawabannya $a$). Kompleksitas $O(\\log \\min(a,b))$.\n\nContoh: FPB(252, 105) → FPB(105, 42) → FPB(42, 21) → FPB(21, 0) = **21**.\n\n**KPK dari FPB:** $\\text{KPK}(a,b) = \\dfrac{a \\times b}{\\text{FPB}(a,b)}$. Di program, hitung $a / \\text{FPB} \\times b$ supaya tidak *overflow*.\n\nSifat penting:\n\n- $\\text{FPB}(a,b) \\times \\text{KPK}(a,b) = a \\times b$ (hanya untuk **dua** bilangan)\n- Dua bilangan **relatif prima** jika FPB-nya 1\n- Soal \"kapan bertemu lagi\" atau \"bersamaan lagi\" biasanya KPK; soal \"dibagi sama banyak sebesar mungkin\" biasanya FPB",
+    "kode": {
+      "pascal": "function fpb(a, b: longint): longint;\nbegin\n  if b = 0 then fpb := a\n  else fpb := fpb(b, a mod b);\nend;",
+      "cpp": "long long fpb(long long a, long long b) {\n  return b == 0 ? a : fpb(b, a % b);\n}\nlong long kpk(long long a, long long b) {\n  return a / fpb(a, b) * b;\n}"
+    },
+    "contohSoalId": "p02-02"
+  },
+  {
+    "id": "m-tb-faktor",
+    "subtopikId": "tb-faktor",
+    "sumberId": "paket-02",
+    "judul": "Sigma, tau & phi dari faktorisasi prima",
+    "isi": "Tulis $X = p_1^{a_1} \\cdot p_2^{a_2} \\cdots p_k^{a_k}$. Maka:\n\n- **Tau** (banyak faktor positif): $\\tau(X) = (a_1+1)(a_2+1)\\cdots(a_k+1)$\n- **Sigma** (jumlah faktor positif): $\\sigma(X) = \\prod \\dfrac{p_i^{a_i+1} - 1}{p_i - 1}$\n- **Phi** (banyak bilangan $1..X$ yang relatif prima dengan $X$): $\\varphi(X) = X \\prod \\left(1 - \\dfrac{1}{p_i}\\right)$\n\nContoh $X = 12 = 2^2 \\cdot 3$:\n\n- $\\tau = 3 \\cdot 2 = 6$ (faktornya 1, 2, 3, 4, 6, 12)\n- $\\sigma = \\frac{2^3-1}{1} \\cdot \\frac{3^2-1}{2} = 7 \\cdot 4 = 28$\n- $\\varphi = 12 \\cdot \\frac12 \\cdot \\frac23 = 4$ (yaitu 1, 5, 7, 11)\n\nPola yang sering keluar:\n\n- $\\tau(X)$ **ganjil** hanya jika $X$ kuadrat sempurna\n- Tepat **3 faktor** ⇔ $X = p^2$; tepat **4 faktor** ⇔ $X = p^3$ atau $X = p \\cdot q$\n- $\\varphi(p) = p - 1$ untuk $p$ prima\n\n**Rumus Legendre:** pangkat prima $p$ di dalam $n!$ adalah $\\lfloor n/p \\rfloor + \\lfloor n/p^2 \\rfloor + \\lfloor n/p^3 \\rfloor + \\cdots$. Hanya sah untuk $p$ **prima**. Untuk 12, hitung pangkat 2 dan 3 terpisah, lalu ambil yang membatasi (lihat p02-05). Banyak nol di ujung $n!$ = pangkat 5 di $n!$.",
+    "contohSoalId": "p02-03"
+  },
+  {
+    "id": "m-tb-modulo",
+    "subtopikId": "tb-modulo",
+    "sumberId": "paket-02",
+    "judul": "Modulo: sifat-sifat & teorema Fermat, Euler, Wilson",
+    "isi": "$a \\bmod m$ = sisa pembagian $a$ oleh $m$. Contoh $8 \\bmod 3 = 2$. Di Pascal ditulis `a mod m`, di C++ `a % m`.\n\n**Sifat-sifat** (boleh ambil mod di tengah jalan supaya angka tetap kecil):\n\n- $(a + b) \\bmod m = ((a \\bmod m) + (b \\bmod m)) \\bmod m$\n- $(a - b) \\bmod m = ((a \\bmod m) - (b \\bmod m) + m) \\bmod m$\n- $(a \\times b) \\bmod m = ((a \\bmod m) \\times (b \\bmod m)) \\bmod m$\n- $a^b \\bmod m = (a \\bmod m)^b \\bmod m$\n\n**Hati-hati:** pembagian **tidak** boleh dipotong begitu saja. $\\frac{12}{4} \\bmod 6 = 3$, padahal $\\frac{12 \\bmod 6}{4 \\bmod 6} = 0$.\n\n**Teorema penting** ($p$ prima):\n\n- **Fermat:** jika $p \\nmid a$, maka $a^{p-1} \\equiv 1 \\pmod p$. Contoh $3^{100} \\bmod 7$: karena $3^6 \\equiv 1$, maka $3^{100} = 3^{96} \\cdot 3^4 \\equiv 81 \\equiv 4$.\n- **Euler:** jika FPB$(a, m) = 1$, maka $a^{\\varphi(m)} \\equiv 1 \\pmod m$ (Fermat adalah kasus khusus dengan $m$ prima)\n- **Wilson:** $(p-1)! \\equiv -1 \\equiv p - 1 \\pmod p$\n\n**Trik digit terakhir:** digit terakhir $a^n$ = $a^n \\bmod 10$, dan polanya berulang paling lama setiap 4 pangkat. Contoh digit terakhir $7^{2018}$: pola 7, 9, 3, 1, dan $2018 \\bmod 4 = 2$, jadi digitnya **9**.",
+    "kode": {
+      "pascal": "{ a^b mod m dengan perpangkatan cepat }\nfunction pangkat(a, b, m: int64): int64;\nvar h: int64;\nbegin\n  h := 1; a := a mod m;\n  while b > 0 do begin\n    if b mod 2 = 1 then h := h * a mod m;\n    a := a * a mod m;\n    b := b div 2;\n  end;\n  pangkat := h;\nend;",
+      "cpp": "// a^b mod m dalam O(log b)\nlong long pangkat(long long a, long long b, long long m) {\n  long long h = 1; a %= m;\n  while (b > 0) {\n    if (b % 2 == 1) h = h * a % m;\n    a = a * a % m;\n    b /= 2;\n  }\n  return h;\n}"
+    },
+    "contohSoalId": "p02-12"
+  },
+  {
+    "id": "m-tb-lanjut",
+    "subtopikId": "tb-lanjut",
+    "sumberId": "paket-11",
+    "judul": "Extended Euclid, persamaan Diophantine & CRT",
+    "isi": "**Extended Euclid** mencari bilangan bulat $x, y$ dengan $ax + by = \\text{FPB}(a,b)$. Caranya: jalankan Euclid biasa, lalu \"mundur\" dengan memindah ruas.\n\nContoh $5x + 28y = 1$:\n\n- $28 = 5 \\cdot 5 + 3$, $5 = 1 \\cdot 3 + 2$, $3 = 1 \\cdot 2 + 1$\n- Mundur: $1 = 3 - 2 = 3 - (5 - 3) = 2 \\cdot 3 - 5 = 2(28 - 5 \\cdot 5) - 5 = 2 \\cdot 28 - 11 \\cdot 5$\n- Jadi $(x, y) = (-11, 2)$\n\n**Persamaan Diophantine linear** $ax + by = c$ punya solusi bulat **jika dan hanya jika** $\\text{FPB}(a,b)$ membagi $c$. Jika $(p, q)$ satu solusi dan $g = \\text{FPB}(a,b)$, semua solusinya:\n\n$x = p + \\frac{b}{g}k$, $y = q - \\frac{a}{g}k$, untuk $k$ bulat sembarang.\n\nContoh $5x + 28y = 3$: kalikan solusi di atas dengan 3, dapat $(-33, 6)$, sehingga $x = -33 + 28k$, $y = 6 - 5k$.\n\n**Chinese Remainder Theorem (CRT):** sistem $x \\equiv a_i \\pmod{m_i}$ dengan modulus yang saling relatif prima punya tepat satu solusi modulo $m_1 m_2 \\cdots m_k$.\n\nContoh: dibagi 3 sisa 2, dibagi 5 sisa 4, dibagi 8 sisa 7. Perhatikan setiap sisa = pembagi − 1, jadi $x + 1$ habis dibagi 3, 5, dan 8: $x + 1 = 120k$, sehingga $x$ terkecil **119**. Trik \"sisa selalu kurang satu\" seperti ini sering muncul. Cara umum: substitusi satu per satu atau coba kandidat $a_1, a_1 + m_1, a_1 + 2m_1, \\dots$.",
+    "kode": {
+      "pascal": "{ mengembalikan FPB, dan mengisi x, y dengan a*x + b*y = FPB }\nfunction extEuclid(a, b: int64; var x, y: int64): int64;\nvar x1, y1: int64;\nbegin\n  if b = 0 then begin x := 1; y := 0; extEuclid := a; end\n  else begin\n    extEuclid := extEuclid(b, a mod b, x1, y1);\n    x := y1;\n    y := x1 - (a div b) * y1;\n  end;\nend;",
+      "cpp": "long long extEuclid(long long a, long long b, long long &x, long long &y) {\n  if (b == 0) { x = 1; y = 0; return a; }\n  long long x1, y1;\n  long long g = extEuclid(b, a % b, x1, y1);\n  x = y1;\n  y = x1 - (a / b) * y1;\n  return g;\n}"
+    },
+    "contohSoalId": "p02-13"
+  }
+]

@@ -1,0 +1,151 @@
+[
+  {
+    "id": "m-al-tipe-data",
+    "subtopikId": "al-dasar",
+    "sumberId": "pemrograman-dasar-02-variabel-tipe-data",
+    "judul": "Variabel, assignment & tipe data",
+    "isi": "Variabel memetakan sebuah **nama** ke sebuah **nilai**. Assignment (`:=` di Pascal, `=` di C++) mengisi nilai ke variabel, dan dijalankan **berurutan**: setelah `a := b; b := a;` kedua variabel berisi nilai `b` yang lama (nilai `a` hilang). Untuk menukar isi dua variabel dibutuhkan variabel bantu.\n\nTipe bilangan bulat Pascal dan jangkauannya:\n\n- `integer`: $-2^{15}$ s.d. $2^{15}-1$ (−32.768 s.d. 32.767), 2 byte\n- `longint`: $-2^{31}$ s.d. $2^{31}-1$ (sekitar $\\pm 2{,}1 \\times 10^9$), 4 byte. Di C++: `int`\n- `int64`: $-2^{63}$ s.d. $2^{63}-1$ (sekitar $\\pm 9{,}2 \\times 10^{18}$), 8 byte. Di C++: `long long`\n- `byte` 0..255, `word` 0..65.535 (tanpa tanda)\n\n**Jebakan overflow:** nilai yang melewati batas akan \"berputar\". Pada `integer`, $32767 + 1$ menjadi $-32768$. Soal OSN-K sering menulis \"anggap tidak meluap\" untuk menghindarinya.\n\nTipe lain: `double` (bilangan riil, tidak selalu akurat), `char` (karakter ASCII: `'A'` = 65, `'a'` = 97, `'0'` = 48), `string`, dan `boolean`. Bilangan bulat dan `char` bersifat **ordinal** (punya elemen sebelum/sesudah); bilangan riil dan string tidak.",
+    "kode": {
+      "pascal": "var x, y, temp: longint;\nbegin\n  x := 1; y := 2;\n  temp := x;   { simpan x dulu }\n  x := y;\n  y := temp;\n  writeln(x, ' ', y);  { 2 1 }\nend.",
+      "cpp": "#include <cstdio>\nint main() {\n  int x = 1, y = 2;\n  int temp = x;  // simpan x dulu\n  x = y;\n  y = temp;\n  printf(\"%d %d\\n\", x, y);  // 2 1\n}"
+    },
+    "contohSoalId": "p07-01"
+  },
+  {
+    "id": "m-al-ekspresi",
+    "subtopikId": "al-dasar",
+    "sumberId": "pemrograman-dasar-03-ekspresi-masukan-keluaran",
+    "judul": "Ekspresi: div, mod, prioritas & boolean",
+    "isi": "Operator bilangan: `+ - * /` serta `div` (pembagian bulat) dan `mod` (sisa bagi). Di C++, `/` antara dua bilangan bulat sudah berarti pembagian bulat, dan `mod` ditulis `%`.\n\n- $7 \\text{ div } 2 = 3$, $3 \\text{ div } 5 = 0$, $7 \\bmod 2 = 1$, $3 \\bmod 5 = 3$\n- Pascal: `/` **selalu** menghasilkan bilangan riil ($10 / 5 = 2.0$)\n- Bilangan negatif: Pascal dan C++ sama-sama membulatkan ke arah nol, jadi $-7 \\text{ div } 2 = -3$ dan $-7 \\bmod 2 = -1$\n\n**Prioritas:** `* / div mod` dikerjakan sebelum `+ -`, dan operator setara dikerjakan dari kiri. Contoh `3 + 5 div 4` = 4, sedangkan `(3 + 5) div 4` = 2.\n\n**Boolean** (`not`, `and`, `or`, `xor`): di Pascal prioritasnya **lebih tinggi** daripada operator relasional. Jadi `if a > 0 and b > 0` salah (dibaca `a > (0 and b) > 0`); tulislah `if (a > 0) and (b > 0)`.\n\nPerbandingan:\n\n- `char` dibandingkan menurut kode ASCII: `'A' < 'a'` bernilai TRUE\n- String dibandingkan karakter demi karakter dari kiri; jika satu habis lebih dulu, yang lebih pendek lebih kecil: `'abcb' > 'abca'` dan `'a' < 'aa'`\n- Jangan membandingkan `double` dengan `=`, karena $0.1 + 0.2$ bisa bernilai $0.30000000000000004$. Gunakan toleransi, misalnya selisih kurang dari $10^{-8}$\n\nFungsi bawaan Pascal: `trunc` (buang pecahan), `round`, `sqr` (kuadrat), `sqrt` (akar), `abs`. Hati-hati, `round` pada nilai tepat setengah membulatkan ke **genap**: `round(2.5)` = 2, sedangkan `round(3.5)` = 4.",
+    "contohSoalId": "p07-02"
+  },
+  {
+    "id": "m-al-io",
+    "subtopikId": "al-dasar",
+    "sumberId": "pemrograman-dasar-03-ekspresi-masukan-keluaran",
+    "judul": "Masukan & keluaran (read/readln, write/writeln)",
+    "isi": "- `read(x)` membaca **token** berikutnya (rangkaian karakter tanpa spasi), di baris mana pun. `readln(x)` membaca token lalu **membuang sisa baris** dan pindah ke baris berikutnya.\n- Jadi untuk masukan `1 2 3` dalam satu baris, `readln(a); readln(b); readln(c);` **salah**: b dan c ikut terbuang. Gunakan `readln(a, b, c)` atau `read(a); read(b); readln(c)`.\n- Membaca `string` mengambil **satu baris penuh**, termasuk spasi.\n- `writeln` mencetak lalu pindah baris; `write` tidak pindah baris.\n- Di C++ (gaya modul TOKI): `scanf(\"%d\", &x)` dan `printf(\"%d\\n\", x)`.\n\nPada kontes (OSN/IOI), masukan datang dari STDIN dan keluaran dinilai dari STDOUT. **Jangan mencetak teks tambahan** seperti `masukkan nilai a:`, karena ikut tercetak sebagai keluaran dan jawaban dinilai salah (*wrong answer*)."
+  },
+  {
+    "id": "m-al-percabangan",
+    "subtopikId": "al-kontrol",
+    "sumberId": "pemrograman-dasar-05-percabangan",
+    "judul": "Percabangan: if, else if, case",
+    "isi": "- `if kondisi then perintah` hanya menjalankan **satu** perintah. Untuk beberapa perintah, bungkus dengan `begin ... end`.\n- `if ... then ... else ...`: di Pascal **tidak boleh** ada titik koma tepat sebelum `else`.\n- Rantai `else if` diperiksa dari atas; begitu satu kondisi benar, sisanya dilewati.\n- `else` selalu berpasangan dengan `if` **terdekat** yang belum punya `else` (*dangling else*). Gunakan `begin ... end` agar jelas.\n- `case x of` cocok untuk memilih berdasarkan nilai ordinal (bilangan bulat atau char), boleh juga rentang seperti `1..5:`.\n\n**Jebakan soal telusur:** dua `if` yang **terpisah** sama-sama diperiksa, berbeda dengan `if ... else if`. Pada contoh di bawah dengan $a = 13$, `if` pertama gagal, lalu `if` kedua diperiksa sendiri ($13 \\bmod 7 = 6$), sehingga yang tercetak `I`.",
+    "kode": {
+      "pascal": "readln(a);\nif (a <= 12) then write('P');      { if terpisah }\nif (a mod 7 = 5) then write('O')\nelse write('I');                   { tanpa ; sebelum else }\n\ncase nilai of\n  1..5: writeln('kecil');\n  6, 7: writeln('sedang');\nelse writeln('besar');\nend;",
+      "cpp": "scanf(\"%d\", &a);\nif (a <= 12) printf(\"P\");          // if terpisah\nif (a % 7 == 5) printf(\"O\");\nelse printf(\"I\");\n\nswitch (nilai) {\n  case 6: case 7: printf(\"sedang\\n\"); break;  // lupa break = lanjut ke case berikutnya\n  default: printf(\"lainnya\\n\");\n}"
+    },
+    "contohSoalId": "p07-04"
+  },
+  {
+    "id": "m-al-perulangan",
+    "subtopikId": "al-kontrol",
+    "sumberId": "pemrograman-dasar-06-perulangan",
+    "judul": "Perulangan: for, while, repeat",
+    "isi": "- `for i := a to b` berjalan $b - a + 1$ kali (0 kali jika $a > b$). `downto` menghitung mundur. Jangan mengubah variabel `i` di dalam badan `for`.\n- `while kondisi do` memeriksa kondisi **sebelum** setiap putaran, jadi bisa 0 kali.\n- `repeat ... until kondisi` memeriksa **sesudah** putaran, jadi minimal 1 kali, dan berhenti saat kondisi **benar** (kebalikan dari `while`). Padanannya di C++ adalah `do { ... } while (!kondisi);`.\n- `break` keluar dari perulangan terdalam; `continue` langsung lanjut ke putaran berikutnya.\n\nRumus yang sering muncul saat menelusuri perulangan:\n\n- $1 + 2 + \\dots + n = \\dfrac{n(n+1)}{2}$, misalnya untuk $n = 2018$ hasilnya $2.037.171$\n- Perulangan bersarang `for i := 1 to n` lalu `for j := i to n` dijalankan $\\dfrac{n(n+1)}{2}$ kali\n- Tes prima cukup sampai $\\sqrt{n}$: jika $n$ punya pembagi $d > \\sqrt{n}$, pasangannya $n/d < \\sqrt{n}$",
+    "kode": {
+      "pascal": "function prima(n: longint): boolean;\nvar i: longint;\nbegin\n  prima := n >= 2;\n  i := 2;\n  while i * i <= n do begin\n    if n mod i = 0 then begin\n      prima := false;\n      break;\n    end;\n    i := i + 1;\n  end;\nend;",
+      "cpp": "bool prima(int n) {\n  if (n < 2) return false;\n  for (int i = 2; i * i <= n; i++) {\n    if (n % i == 0) return false;\n  }\n  return true;\n}"
+    },
+    "contohSoalId": "p07-06"
+  },
+  {
+    "id": "m-al-kompleksitas",
+    "subtopikId": "al-kompleksitas",
+    "sumberId": "pemrograman-dasar-08-analisis-kompleksitas",
+    "judul": "Analisis kompleksitas (Big-O)",
+    "isi": "Kompleksitas waktu mengukur banyaknya komputasi terhadap ukuran masukan $N$. Patokan kasar: komputer melakukan sekitar $10^8$ operasi per detik.\n\nAturan Big-O:\n\n- Abaikan konstanta: $O(3N^2) = O(N^2)$\n- Ambil suku dominan: $O(N^3 + N^2) = O(N^3)$\n- Basis logaritma tidak penting: $O(\\log_3 N) = O(\\log N)$\n\nPola potongan program:\n\n- Dua `for` bersarang 1..N: $O(N^2)$. Jika `j` mulai dari `i`: $\\frac{N(N+1)}{2}$ operasi, tetap $O(N^2)$\n- `for` 1..N di dalam `for` 1..M: $O(NM)$\n- `while val > 0 do val := val div 3`: $O(\\log N)$\n- `while c*c < N do c := c + 1`: $O(\\sqrt N)$\n- Binary search $O(\\log N)$, pengurutan sederhana $O(N^2)$, mencoba semua subset $O(2^N)$, semua permutasi $O(N!)$\n\nPerkiraan $N$ terbesar agar selesai sekitar 1 detik: $O(N!)$ sampai $N \\approx 10$, $O(2^N)$ sampai $N \\approx 25$, $O(N^2)$ sampai $N \\approx 10^4$, $O(N \\log N)$ sampai $N \\approx 10^6$, $O(N)$ sampai $N \\approx 10^8$, $O(\\sqrt N)$ sampai $N \\approx 10^{16}$.\n\nContoh dari modul (mencari faktorisasi $N = R \\times C$ dengan selisih terkecil, $N \\le 10^9$): mencoba semua pasangan $O(N^2)$ butuh ratusan tahun, mencoba semua $R$ $O(N)$ sekitar 10 detik, dan cukup mencoba $R \\le \\sqrt N$ ($O(\\sqrt N)$) hanya sekitar 32.000 operasi."
+  },
+  {
+    "id": "m-al-array",
+    "subtopikId": "al-array-string",
+    "sumberId": "pemrograman-dasar-09-array",
+    "judul": "Array satu & dua dimensi",
+    "isi": "Array menyimpan banyak nilai bertipe sama yang diakses lewat **indeks**.\n\n- Pascal: `A: array[1..100] of longint` memakai indeks sesuai deklarasi (boleh mulai dari 0, 1, bahkan negatif). C++: `int A[100]` selalu berindeks 0 sampai 99.\n- Mengakses di luar rentang menghasilkan *runtime error* atau nilai sampah. Periksa batas `for` dengan teliti, misalnya `A[i+1]` saat `i = N`.\n- Memori = banyak elemen × ukuran tipe. `array[1..1000000] of longint` memakai sekitar 4 MB.\n- Array 2 dimensi `B: array[1..N, 1..M] of longint` diakses `B[i, j]` (C++: `B[i][j]`), cocok untuk grid atau tabel.\n- Pola umum: tabel frekuensi `cnt[x] := cnt[x] + 1`, mencetak terbalik `for i := N downto 1`, dan prefix sum `S[i] := S[i-1] + A[i]`.\n\n**Tips telusur:** jika soal memberi array konstan seperti `(6,1,3,7,0,...)`, tulis indeksnya di atas setiap nilai (Pascal di soal sering mulai dari indeks **0**) sebelum menjalankan program di kertas.",
+    "kode": {
+      "pascal": "var A: array[1..100] of longint;\n    N, i: longint;\nbegin\n  readln(N);\n  for i := 1 to N do read(A[i]);\n  for i := N downto 1 do write(A[i], ' ');\n  writeln;\nend.",
+      "cpp": "#include <cstdio>\nint A[100];\nint main() {\n  int N;\n  scanf(\"%d\", &N);\n  for (int i = 0; i < N; i++) scanf(\"%d\", &A[i]);\n  for (int i = N - 1; i >= 0; i--) printf(\"%d \", A[i]);\n  printf(\"\\n\");\n}"
+    },
+    "contohSoalId": "p07-19"
+  },
+  {
+    "id": "m-al-string",
+    "subtopikId": "al-array-string",
+    "sumberId": "pemrograman-dasar-11-pendalaman-string",
+    "judul": "Pengolahan string",
+    "isi": "String adalah **array of char**. Di Pascal indeksnya mulai dari **1** (`s[0]` menyimpan panjang, maksimal 255; gunakan `ansistring` untuk yang lebih panjang). Di C++ (`std::string`) indeksnya mulai dari **0**.\n\nFungsi dan prosedur Pascal, dengan `s = 'Pak Dengklek berternak'`:\n\n- `length(s)` = 22\n- `pos('Dengklek', s)` = 4; jika tidak ditemukan hasilnya 0. Ingat, huruf besar/kecil dibedakan\n- `copy(s, 1, 6)` = `'Pak De'`, yaitu mulai indeks 1 sebanyak 6 karakter\n- `delete(s, 2, 3)` mengubah `s` menjadi `'PDengklek berternak'`\n- `insert('dan Bu ', s, 5)` menyisipkan mulai indeks 5\n- `str(781, t)` mengubah angka ke string; `val('123', x, e)` mengubah string ke angka (`e` ≠ 0 jika gagal)\n- Penggabungan cukup dengan `+`: `'Pak' + 'Dengklek'` = `'PakDengklek'`\n\nPadanan C++: `s.length()`, `s.find(t)` (bernilai `string::npos` jika tidak ada), `s.substr(pos, cnt)`, `s.erase(pos, cnt)`, `s.insert(pos, t)`.\n\nTrik huruf: huruf kecil ke kapital dengan `chr(ord(c) - ord('a') + ord('A'))`, dan digit ke angka dengan `ord(c) - ord('0')`.",
+    "kode": {
+      "pascal": "s := 'toki';\nfor i := 1 to length(s) do\n  s[i] := chr(ord(s[i]) - ord('a') + ord('A'));\nwriteln(s);  { TOKI }",
+      "cpp": "string s = \"toki\";\nfor (int i = 0; i < (int)s.length(); i++)\n  s[i] = s[i] - 'a' + 'A';\nprintf(\"%s\\n\", s.c_str());  // TOKI"
+    }
+  },
+  {
+    "id": "m-al-subprogram",
+    "subtopikId": "al-fungsi-rekursi",
+    "sumberId": "pemrograman-dasar-10-fungsi-prosedur",
+    "judul": "Fungsi, prosedur & passing parameter",
+    "isi": "- **Prosedur** menjalankan serangkaian perintah tanpa mengembalikan nilai. **Fungsi** mengembalikan nilai; di Pascal caranya dengan meng-assign ke nama fungsi (`kubik := x*x*x`), dan yang dikembalikan adalah nilai **terakhir** yang di-assign.\n- **Variabel lokal** (dideklarasikan di dalam subprogram) hanya hidup di dalam subprogram itu. **Variabel global** bisa diakses di mana saja. Jika namanya sama, di dalam subprogram yang dipakai variabel lokal.\n- **By value** (default): parameter menerima **salinan** nilai, jadi perubahan di dalam subprogram tidak memengaruhi variabel pemanggil.\n- **By reference** (`var` di Pascal, `&` di C++): parameter menjadi **nama lain** untuk variabel pemanggil, jadi perubahan ikut terbawa. Argumennya harus variabel; `tukar(2, 3)` tidak boleh.\n\n**Jebakan soal telusur:** periksa apakah parameter memakai `var`. Prosedur tukar tanpa `var` tidak menukar apa-apa, sehingga `x=1 y=2` tetap tercetak. Jika parameter by reference menerima elemen array (misalnya `dusta(poi[i], poi[j])`), isi array-nya ikut berubah.",
+    "kode": {
+      "pascal": "var x, y: longint;\n\nprocedure tukar(var a, b: longint);  { tanpa var: x, y tidak berubah }\nvar temp: longint;\nbegin\n  temp := a;\n  a := b;\n  b := temp;\nend;\n\nbegin\n  x := 1; y := 2;\n  tukar(x, y);\n  writeln('x=', x, ' y=', y);  { x=2 y=1 }\nend.",
+      "cpp": "#include <cstdio>\nvoid tukar(int &a, int &b) {  // tanpa &: x, y tidak berubah\n  int temp = a;\n  a = b;\n  b = temp;\n}\nint main() {\n  int x = 1, y = 2;\n  tukar(x, y);\n  printf(\"x=%d y=%d\\n\", x, y);  // x=2 y=1\n}"
+    },
+    "contohSoalId": "p14-16"
+  },
+  {
+    "id": "m-al-rekursi",
+    "subtopikId": "al-fungsi-rekursi",
+    "sumberId": "pemrograman-dasar-15-rekursi-lanjut",
+    "judul": "Rekursi: base case & relasi rekurens",
+    "isi": "Fungsi rekursif memanggil dirinya sendiri untuk versi masalah yang lebih kecil. Dua hal wajib:\n\n- **Base case**: kasus terkecil yang jawabannya langsung diketahui (misalnya $1! = 1$, $f_0 = 0$, $f_1 = 1$). Tanpa base case, rekursi tidak pernah berhenti.\n- **Relasi rekurens**: hubungan dengan masalah yang lebih kecil, misalnya $N! = N \\times (N-1)!$ dan $f_N = f_{N-1} + f_{N-2}$.\n\nKompleksitas:\n\n- Faktorial rekursif $O(N)$, sama dengan versi iteratif, tetapi setiap pemanggilan memakan memori tambahan.\n- Fibonacci rekursif bercabang dua, sehingga $O(2^N)$, karena nilai yang sama dihitung berulang kali ($f_2$ pada $f_4$ dihitung dua kali). Versi iteratif hanya $O(N)$.\n- Membangkitkan semua permutasi $N$ digit (backtracking dengan array `pernah` untuk menandai digit terpakai) $O(N!)$. Kembalikan `pernah[i] := false` setelah pemanggilan rekursif.\n\n**Tips telusur:** buat **tabel nilai dari kecil ke besar** ($f(0), f(1), f(2), \\dots$) alih-alih menurunkan pohon rekursi dari atas. Untuk prosedur rekursif yang mencetak, perhatikan apakah `write` ada **sebelum** atau **sesudah** pemanggilan rekursif, karena urutan cetaknya berbeda (seperti menumpuk lalu membongkar).",
+    "kode": {
+      "pascal": "function fibonacci(N: longint): longint;\nbegin\n  if N <= 1 then\n    fibonacci := N                  { base case: f0 = 0, f1 = 1 }\n  else\n    fibonacci := fibonacci(N - 1) + fibonacci(N - 2);\nend;",
+      "cpp": "int fibonacci(int N) {\n  if (N <= 1) return N;              // base case\n  return fibonacci(N - 1) + fibonacci(N - 2);\n}"
+    },
+    "contohSoalId": "p08-01"
+  },
+  {
+    "id": "m-al-pencarian",
+    "subtopikId": "al-cari-urut",
+    "sumberId": "pemrograman-dasar-12-pencarian",
+    "judul": "Pencarian: sequential vs binary search",
+    "isi": "- **Sequential (linear) search**: periksa satu per satu. Data tidak perlu terurut, $O(N)$. Cocok jika hanya mencari sesekali.\n- **Binary search**: data **harus terurut**. Bandingkan dengan elemen tengah, lalu buang separuh rentang. $O(\\log N)$: paling banyak $\\lfloor \\log_2 N \\rfloor + 1$ perbandingan, yaitu 7 untuk $N = 100$ dan 20 untuk $N = 10^6$.\n\nInti implementasi: rentang `[kiri, kanan]`, `tengah := (kiri + kanan) div 2`. Jika $X$ < `h[tengah]`, set `kanan := tengah - 1`; jika lebih besar, set `kiri := tengah + 1`; jika sama, ketemu. Berhenti saat `kiri > kanan`.\n\nBinary search juga dipakai untuk **mencari jawaban** yang bersifat monoton, misalnya mencari $m$ terbesar dengan $m^2 \\le n$, yaitu $\\lfloor \\sqrt n \\rfloor$. Pola seperti ini sering muncul di soal telusur kode.\n\n**Jebakan:** binary search pada data yang tidak terurut bisa memberi hasil salah. Jika ada nilai kembar, binary search biasa tidak menjamin menemukan kemunculan **pertama**.",
+    "kode": {
+      "pascal": "kiri := 1; kanan := N; hasil := 0;\nwhile (kiri <= kanan) and (hasil = 0) do begin\n  tengah := (kiri + kanan) div 2;\n  if X < h[tengah] then kanan := tengah - 1\n  else if X > h[tengah] then kiri := tengah + 1\n  else hasil := tengah;\nend;",
+      "cpp": "int kiri = 0, kanan = N - 1, hasil = -1;\nwhile (kiri <= kanan && hasil == -1) {\n  int tengah = (kiri + kanan) / 2;\n  if (X < h[tengah]) kanan = tengah - 1;\n  else if (X > h[tengah]) kiri = tengah + 1;\n  else hasil = tengah;\n}"
+    },
+    "contohSoalId": "p10-25"
+  },
+  {
+    "id": "m-al-pengurutan",
+    "subtopikId": "al-cari-urut",
+    "sumberId": "pemrograman-dasar-13-pengurutan",
+    "judul": "Pengurutan: bubble, selection, insertion, counting",
+    "isi": "- **Bubble sort** $O(N^2)$: bandingkan pasangan bersebelahan dan tukar jika terbalik. Setelah putaran ke-$i$, $i$ elemen terbesar sudah di posisi akhir, jadi cukup $N-1$ putaran.\n- **Selection sort** $O(N^2)$: pilih elemen terkecil dari sisa data, lalu taruh di depan. Bisa dipakai untuk *partial sort* (K elemen terkecil) dalam $O(KN)$. Banyak penukaran paling banyak $N-1$.\n- **Insertion sort** $O(N^2)$: sisipkan elemen satu per satu ke bagian yang sudah terurut. Kasus terbaik $O(N)$ jika data hampir terurut.\n- **Counting sort** $O(N + M)$, dengan $M$ = rentang nilai: hitung frekuensi tiap nilai di tabel `cnt`, lalu tuang kembali berurutan. Hanya untuk bilangan bulat dengan rentang kecil.\n- Algoritma yang lebih cepat, $O(N \\log N)$: quicksort dan merge sort (lihat modul Pemrograman Kompetitif).\n\n**Tips telusur:** soal sering bertanya \"berapa kali pertukaran terjadi\". Pada bubble sort, jawabannya sama dengan banyak **inversi**, yaitu pasangan $(i, j)$ dengan $i < j$ tetapi $A_i > A_j$.",
+    "kode": {
+      "pascal": "for i := 1 to N - 1 do\n  for j := 1 to N - i do\n    if h[j] > h[j + 1] then begin\n      temp := h[j]; h[j] := h[j + 1]; h[j + 1] := temp;\n    end;",
+      "cpp": "for (int i = 0; i < N - 1; i++)\n  for (int j = 0; j < N - 1 - i; j++)\n    if (h[j] > h[j + 1]) {\n      int temp = h[j]; h[j] = h[j + 1]; h[j + 1] = temp;\n    }"
+    },
+    "contohSoalId": "p08-29"
+  },
+  {
+    "id": "m-al-telusur",
+    "subtopikId": "al-telusur",
+    "sumberId": "pemrograman-dasar-07-perulangan-lanjut",
+    "judul": "Strategi menelusuri kode (soal \"apa output-nya?\")",
+    "isi": "Soal telusur kode menguji ketelitian, bukan hafalan. Langkah yang aman:\n\n- **Buat tabel variabel**: satu kolom per variabel, satu baris per langkah atau putaran. Jangan hanya menghitung di kepala.\n- **Coba input kecil dulu** ($n = 1, 2, 3, 4$), lalu cari polanya, misalnya deret aritmetika, kuadrat, atau pangkat dua. Banyak soal memakai input besar seperti 2018 yang mustahil disimulasikan langkah demi langkah.\n- **Kenali rumus di balik program**: penjumlahan $1..n$ = $\\frac{n(n+1)}{2}$, `while n > 0 do n := n div 2` = banyak digit biner, loop pembagi = banyak faktor, `mod 10` dan `div 10` = mengambil digit.\n- Perhatikan detail kecil: `to` vs `downto`, `<` vs `<=`, indeks awal array, `div` vs `/`, `write` vs `writeln`, dan apakah parameter memakai `var`.\n- Periksa batas tipe data (`integer` maksimal 32.767) jika soal tidak menyebut \"anggap tidak meluap\".\n- Untuk pola bintang atau angka (perulangan bersarang), hitung berapa kali loop dalam berjalan untuk tiap nilai loop luar.\n\nSetelah menemukan jawaban, cocokkan kembali dengan satu kasus kecil yang sudah kamu simulasikan.",
+    "contohSoalId": "p07-28"
+  },
+  {
+    "id": "m-al-cpp-osnk",
+    "subtopikId": "al-telusur",
+    "sumberId": "pemrograman-dasar-cpp-01-perkenalan",
+    "judul": "Membaca kode C++ untuk OSN-K (padanan Pascal)",
+    "isi": "Silabus OSN-K terbaru (osn.toki.id) memakai **C++** pada bagian Pemahaman Algoritma: untuk setiap 1 kode program ada 3 soal. Paket 2018 memakai Pascal, jadi kenali padanannya:\n\n- Penugasan: Pascal `x := 5`, C++ `x = 5`. Perbandingan: Pascal `=`, C++ `==`. Tidak sama: `<>` dan `!=`\n- Pembagian bulat: `a div b` menjadi `a / b` (jika keduanya int), sisa: `a mod b` menjadi `a % b`. Di C++ `7 / 2 = 3` dan `-7 / 2 = -3` (dibulatkan ke arah 0)\n- Logika: `and or not` menjadi `&& || !`. C++ berhenti lebih awal (*short-circuit*): pada `a && b`, jika `a` salah maka `b` tidak dievaluasi\n- Blok: `begin ... end` menjadi `{ ... }`\n- Perulangan: `for i := 1 to n do` sama dengan `for (int i = 1; i <= n; i++)`. Perhatikan `<` atau `<=`; selisih satu putaran adalah jebakan paling sering\n- `downto` menjadi `for (int i = n; i >= 1; i--)`; `repeat ... until c` menjadi `do { ... } while (!c);`\n- Array C++ dimulai dari indeks **0**: `int a[5]` berisi `a[0]` sampai `a[4]`\n- `i++` dan `++i`: keduanya menambah 1, tetapi `x = i++` memberi `x` nilai **lama**, sedangkan `x = ++i` memberi nilai **baru**\n- `x += 3` sama dengan `x = x + 3`\n- Fungsi: Pascal mengisi nama fungsi (`f := ...`), C++ memakai `return`, dan `return` langsung keluar dari fungsi\n- Parameter `var` di Pascal sama dengan `&` di C++ (`void tukar(int &a, int &b)`)\n- `int` biasanya 32 bit (sekitar $\\pm 2{,}1 \\times 10^9$). Hasil yang melebihinya *overflow*; pakai `long long`\n- `cout << x << endl;` setara `writeln(x)`\n\n**Cara menelusuri:** buat tabel kolom variabel, tulis nilai setiap baris yang berubah, dan perhatikan kapan kondisi perulangan dicek.",
+    "kode": {
+      "pascal": "var i, s: longint;\nbegin\n  s := 0;\n  for i := 1 to 10 do\n    if (i mod 2 = 0) and (i <> 6) then\n      s := s + i div 2;\n  writeln(s);   { 12 }\nend.",
+      "cpp": "int s = 0;\nfor (int i = 1; i <= 10; i++)\n  if (i % 2 == 0 && i != 6)\n    s += i / 2;\ncout << s << endl;   // 12"
+    },
+    "contohSoalId": "p07-16"
+  }
+]

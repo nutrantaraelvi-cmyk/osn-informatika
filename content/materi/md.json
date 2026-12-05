@@ -1,0 +1,102 @@
+[
+  {
+    "id": "m-md-logika",
+    "subtopikId": "md-logika",
+    "sumberId": "paket-01",
+    "judul": "Operasi logika & hukum-hukumnya",
+    "isi": "Ada 5 operasi: konjungsi ($\\land$), disjungsi ($\\lor$), negasi ($\\neg$), implikasi ($\\to$), dan biimplikasi ($\\leftrightarrow$). Hukum yang paling sering dipakai:\n\n- De Morgan: $\\neg(p \\land q) \\equiv \\neg p \\lor \\neg q$ dan $\\neg(p \\lor q) \\equiv \\neg p \\land \\neg q$\n- Implikasi: $p \\to q \\equiv \\neg p \\lor q$\n- Kontraposisi: $p \\to q \\equiv \\neg q \\to \\neg p$\n- Negasi implikasi: $\\neg(p \\to q) \\equiv p \\land \\neg q$\n- Negasi kuantor: $\\neg\\forall x\\,P(x) \\equiv \\exists x\\,\\neg P(x)$",
+    "contohSoalId": "p01-02"
+  },
+  {
+    "id": "m-md-kesimpulan",
+    "subtopikId": "md-kesimpulan",
+    "sumberId": "paket-01",
+    "judul": "Penarikan kesimpulan",
+    "isi": "- Modus ponens: $p \\to q$, $p$ ⇒ $q$\n- Modus tollens: $p \\to q$, $\\neg q$ ⇒ $\\neg p$\n- Silogisme: $p \\to q$, $q \\to r$ ⇒ $p \\to r$\n\nJebakan umum: dari $p \\to q$ dan $\\neg p$, **tidak** bisa disimpulkan $\\neg q$.",
+    "contohSoalId": "p01-03"
+  },
+  {
+    "id": "m-md-himpunan",
+    "subtopikId": "md-himpunan",
+    "sumberId": "paket-01",
+    "judul": "Inklusi–eksklusi",
+    "isi": "- Dua himpunan: $|A \\cup B| = |A| + |B| - |A \\cap B|$\n- Tiga himpunan: $|A \\cup B \\cup C| = |A|+|B|+|C| - |A\\cap B| - |A\\cap C| - |B\\cap C| + |A\\cap B\\cap C|$\n\nJumlah irisan berpasangan = (tepat dua) + 3 × (ketiganya).",
+    "contohSoalId": "p01-13"
+  },
+  {
+    "id": "m-md-permutasi",
+    "subtopikId": "md-permutasi",
+    "sumberId": "paket-01",
+    "judul": "Permutasi",
+    "isi": "- Permutasi: $P(n,r) = \\frac{n!}{(n-r)!}$\n- Dengan pengulangan: $n^r$\n- Unsur berulang: $\\frac{n!}{k_1!\\,k_2!\\cdots}$\n- Siklis: $(n-1)!$\n\nTips: objek yang harus berdekatan digabung menjadi satu blok, lalu dikalikan banyak susunan di dalam blok.",
+    "contohSoalId": "p01-18"
+  },
+  {
+    "id": "m-md-kombinasi",
+    "subtopikId": "md-kombinasi",
+    "sumberId": "paket-01",
+    "judul": "Kombinasi & lintasan grid",
+    "isi": "- Kombinasi: $\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$\n- Kombinasi dengan pengulangan: $\\binom{n+r-1}{r}$\n- Lintasan grid kanan/atas dari (0,0) ke (a,b): $\\binom{a+b}{a}$\n- Hockey-stick: $\\sum_{i=r}^{n} \\binom{i}{r} = \\binom{n+1}{r+1}$",
+    "contohSoalId": "p01-23"
+  },
+  {
+    "id": "m-md-peluang",
+    "subtopikId": "md-peluang",
+    "sumberId": "paket-01",
+    "judul": "Peluang",
+    "isi": "$P(E) = \\frac{n(E)}{n(S)}$. Hitung $n(E)$ dan $n(S)$ dengan aturan kombinatorik yang sama.",
+    "contohSoalId": "p01-28"
+  },
+  {
+    "id": "m-md-boolean",
+    "subtopikId": "md-boolean",
+    "sumberId": "paket-01",
+    "judul": "Ekspresi boolean & tabel kebenaran",
+    "isi": "Di pemrograman, operasi logika menjadi operator **boolean**: `and` (konjungsi), `or` (disjungsi), `not` (negasi), dan di C++ juga `&&`, `||`, `!`. Ada juga `xor` (benar jika **tepat satu** benar).\n\n**Tabel kebenaran** (T = benar, F = salah):\n\n- $p \\land q$ benar hanya jika keduanya T\n- $p \\lor q$ salah hanya jika keduanya F\n- $p \\to q$ salah **hanya** jika $p$ T dan $q$ F\n- $p \\leftrightarrow q$ benar jika nilainya sama\n\n**Hukum untuk menyederhanakan:** komutatif, asosiatif, distributif ($p \\land (q \\lor r) \\equiv (p \\land q) \\lor (p \\land r)$), identitas ($p \\land T \\equiv p$, $p \\lor F \\equiv p$), dominasi ($p \\lor T \\equiv T$), negasi ($p \\land \\neg p \\equiv F$), idempoten ($p \\lor p \\equiv p$), penyerapan ($p \\lor (p \\land q) \\equiv p$), dan De Morgan.\n\n**Teknik cepat:**\n\n- Ekspresi dengan $n$ variabel punya $2^n$ baris tabel kebenaran\n- Untuk menghitung berapa kombinasi yang membuat ekspresi bernilai T, sering lebih cepat menghitung yang membuatnya **F**, lalu kurangkan dari $2^n$\n- Cek dua ekspresi ekuivalen: cari satu baris yang hasilnya berbeda. Satu baris saja sudah membuktikan tidak ekuivalen\n\nDi soal kode, perhatikan **prioritas operator**: di Pascal `and` lebih kuat dari `or`, dan perbandingan harus diberi kurung, misalnya `(a > 0) and (b > 0)`.",
+    "contohSoalId": "p01-06"
+  },
+  {
+    "id": "m-md-teka-teki",
+    "subtopikId": "md-teka-teki",
+    "sumberId": "paket-01",
+    "judul": "Teka-teki jujur/bohong",
+    "isi": "Soal klasik: ada orang yang selalu jujur (*ksatria*) dan yang selalu bohong (*penipu*), atau orang yang jujur pada hari tertentu saja.\n\n**Kunci:** pernyataan orang jujur **benar**, pernyataan pembohong **salah**. Jadi nilai kebenaran pernyataan = status orangnya.\n\n**Langkah sistematis:**\n\n- Anggap satu kemungkinan, misalnya \"A jujur\"\n- Turunkan semua akibatnya dari pernyataan A, lalu dari pernyataan orang lain\n- Jika muncul **kontradiksi**, anggapan itu salah; coba kemungkinan lain\n- Dengan $n$ orang hanya ada $2^n$ kemungkinan; untuk $n \\le 4$ coba semua\n\n**Pola yang sering keluar:**\n\n- \"Saya pembohong\" tidak mungkin diucapkan siapa pun (paradoks)\n- Jika A berkata \"B pembohong\", maka A dan B pasti **berbeda** jenis\n- Jika A berkata \"B jujur\", maka A dan B **sama** jenis\n\n**Versi hari** (misalnya jujur Senin–Rabu, bohong Kamis–Sabtu): untuk setiap hari, tentukan apakah ia jujur hari itu, lalu cek apakah **semua** pernyataannya cocok. Hari yang lolos semua syarat adalah jawabannya.",
+    "contohSoalId": "p01-09"
+  },
+  {
+    "id": "m-md-keterbagian",
+    "subtopikId": "md-keterbagian",
+    "sumberId": "paket-01",
+    "judul": "Menghitung bilangan yang habis dibagi",
+    "isi": "Banyak bilangan $1..N$ yang habis dibagi $k$ adalah $\\lfloor N / k \\rfloor$.\n\nUntuk rentang $A..B$: $\\lfloor B/k \\rfloor - \\lfloor (A-1)/k \\rfloor$. Kesalahan umum: memakai $\\lfloor A/k \\rfloor$, sehingga $A$ sendiri tidak terhitung.\n\n**Habis dibagi $a$ atau $b$** memakai inklusi-eksklusi: $\\lfloor N/a \\rfloor + \\lfloor N/b \\rfloor - \\lfloor N/\\text{KPK}(a,b) \\rfloor$. Perhatikan: irisan memakai **KPK**, bukan $a \\times b$. Untuk 4 dan 6, irisannya kelipatan 12, bukan 24.\n\n**Tiga pembagi:** $|A \\cup B \\cup C| = |A| + |B| + |C| - |A \\cap B| - |A \\cap C| - |B \\cap C| + |A \\cap B \\cap C|$.\n\n**Contoh:** bilangan $1..100$ yang habis dibagi 2 atau 3: $50 + 33 - 16 = 67$. Yang **tidak** habis dibagi 2 maupun 3: $100 - 67 = 33$.\n\n**\"Tidak habis dibagi\"** = total − yang habis dibagi (komplemen). Sering lebih mudah menghitung kebalikannya.\n\n**Ciri habis dibagi:** 3 dan 9 dari jumlah digit, 4 dari dua digit terakhir, 8 dari tiga digit terakhir, 11 dari selisih jumlah digit posisi ganjil dan genap.",
+    "contohSoalId": "p01-16"
+  },
+  {
+    "id": "m-md-sarang-merpati",
+    "subtopikId": "md-sarang-merpati",
+    "sumberId": "paket-02",
+    "judul": "Prinsip sarang merpati (pigeonhole)",
+    "isi": "Jika $N$ objek dimasukkan ke $M$ kotak dan $N > M$, pasti ada kotak berisi **≥ 2** objek. Versi umum: pasti ada kotak berisi minimal $\\lceil N / M \\rceil$ objek.\n\nBentuk di Paket 2: jika $N = kM + 1$, pasti ada kotak berisi minimal $k + 1$.\n\n**Soal \"berapa minimum supaya dijamin\":** bayangkan kasus **terburuk** (semua kotak terisi serata mungkin tanpa memenuhi syarat), lalu tambah satu.\n\n- Dijamin 2 kaus kaki sewarna dari 3 warna: $3 + 1 = 4$\n- Dijamin 11 bebek dengan data ulang tahun sama, dengan $7 \\times 365 = 2555$ kemungkinan data: $10 \\times 2555 + 1 = 25551$\n\n**Langkah:** tentukan apa \"kotaknya\" (warna, sisa bagi, tanggal), hitung banyak kotak $M$, lalu isi setiap kotak dengan (syarat − 1) objek dan tambahkan 1.\n\n**Penerapan terkenal:** dari $N$ bilangan, pasti ada sub-barisan berurutan yang jumlahnya habis dibagi $N$. Alasannya, ada $N + 1$ jumlah prefiks $S_0, S_1, \\dots, S_N$ tetapi hanya $N$ kemungkinan sisa bagi $N$. Dua prefiks dengan sisa sama berarti selisihnya habis dibagi $N$.",
+    "contohSoalId": "p02-15"
+  },
+  {
+    "id": "m-md-aturan-cacah",
+    "subtopikId": "md-permutasi",
+    "sumberId": "pemrograman-kompetitif-dasar-02-matematika-diskret-dasar-kombinatorik",
+    "judul": "Aturan perkalian, penjumlahan & pembagian",
+    "isi": "Tiga aturan dasar di balik semua rumus kombinatorik:\n\n- **Perkalian:** proses yang terdiri dari langkah-langkah **berurutan** (dan saling bebas) dikalikan. Dari A ke B ada 3 jalan, dari B ke C ada 2 jalan, jadi A→B→C ada $3 \\times 2 = 6$ cara\n- **Penjumlahan:** pilihan yang **saling lepas** (pilih salah satu) dijumlahkan. Jika ada jalan langsung A→C, totalnya $6 + 1 = 7$. Jika pilihan-pilihannya beririsan, pakai inklusi-eksklusi\n- **Pembagian:** jika setiap susunan yang \"sama\" terhitung $K$ kali, bagi dengan $K$\n\n**Aturan pembagian menghasilkan rumus-rumus ini:**\n\n- \"BACA\": $4!$ menghitung A₁ dan A₂ sebagai berbeda, jadi $\\frac{4!}{2!} = 12$\n- \"MEGAGIGA\" (G 3 kali, A 2 kali): $\\frac{8!}{3!\\,2!} = 3360$\n- Memilih 3 juara berurutan dari 5: $\\frac{5!}{2!} = 60 = P(5,3)$\n- **Melingkar** $N$ orang: $\\frac{N!}{N} = (N-1)!$, karena $N$ rotasi dianggap sama. Untuk 4 orang $\\frac{24}{4} = 6$. (Modul TOKI menulis $4! = 120$, padahal $4! = 24$. Hati-hati, $5! = 120$.)\n- Kalung yang boleh dibalik: bagi 2 lagi, $\\frac{(N-1)!}{2}$\n\n**Kapan dikali, kapan ditambah?** \"Dan kemudian\" → kali. \"Atau\" (kasus terpisah) → tambah.",
+    "contohSoalId": "p01-21"
+  },
+  {
+    "id": "m-md-pascal",
+    "subtopikId": "md-kombinasi",
+    "sumberId": "pemrograman-kompetitif-dasar-02-matematika-diskret-dasar-kombinatorik",
+    "judul": "Segitiga Pascal & menghitung kombinasi di program",
+    "isi": "**Identitas Pascal:** $\\binom{n}{r} = \\binom{n-1}{r-1} + \\binom{n-1}{r}$. Artinya, objek terakhir **dipilih** atau **tidak dipilih**. Inilah aturan membangun segitiga Pascal: setiap angka = jumlah dua angka di atasnya.\n\nBaris ke-4 adalah 1, 4, 6, 4, 1, yaitu $\\binom{4}{0}, \\dots, \\binom{4}{4}$.\n\n**Sifat penting:**\n\n- $\\binom{n}{r} = \\binom{n}{n-r}$ (memilih $r$ = membuang $n - r$)\n- $\\sum_{r=0}^{n} \\binom{n}{r} = 2^n$ (banyak himpunan bagian)\n- $\\binom{n}{0} = \\binom{n}{n} = 1$\n\n**Di program:** jangan hitung $\\frac{n!}{r!(n-r)!}$ langsung karena faktorial cepat *overflow* ($21!$ sudah melebihi `long long`). Bangun segitiga Pascal dengan DP, yang hanya memakai penjumlahan. Jika diminta modulo, ambil modulo di setiap penjumlahan.\n\n**Kombinasi dengan pengulangan** (*stars and bars*): membagi $r$ benda identik ke $n$ jenis = $\\binom{n + r - 1}{r}$. Contoh: membeli 5 roti dari 3 jenis = $\\binom{7}{2} = 21$. Jika total boleh **paling banyak** 5 (termasuk 0), tambahkan satu jenis \"sisa\" sehingga $\\binom{8}{3} = 56$.",
+    "kode": {
+      "pascal": "{ C[n][r] dengan segitiga Pascal }\nfor n := 0 to MAKS do begin\n  C[n, 0] := 1; C[n, n] := 1;\n  for r := 1 to n - 1 do\n    C[n, r] := C[n-1, r-1] + C[n-1, r];\nend;",
+      "cpp": "long long C[MAKS + 1][MAKS + 1];\nfor (int n = 0; n <= MAKS; n++) {\n  C[n][0] = C[n][n] = 1;\n  for (int r = 1; r < n; r++)\n    C[n][r] = C[n-1][r-1] + C[n-1][r];\n}"
+    },
+    "contohSoalId": "p01-24"
+  }
+]

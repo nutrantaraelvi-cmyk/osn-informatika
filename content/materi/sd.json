@@ -1,0 +1,34 @@
+[
+  {
+    "id": "m-sd-dasar",
+    "subtopikId": "sd-dasar",
+    "sumberId": "pemrograman-kompetitif-dasar-07-struktur-data-dasar",
+    "judul": "Linked list, stack & queue",
+    "isi": "**Struktur data** = cara menyimpan data supaya operasi tertentu efisien.\n\n- **Array:** baca/ubah indeks mana pun $O(1)$ (*random access*), tetapi menyisipkan di depan harus menggeser semua, $O(N)$\n- **Linked list:** setiap node menyimpan data dan pointer ke node berikutnya (dan sebelumnya, untuk *doubly linked list*). Menyisip atau menghapus di node yang sudah diketahui $O(1)$ (cukup \"cabut-pasang\" pointer), tetapi mengakses elemen ke-$x$ $O(N)$\n\n**Stack** (tumpukan piring) bersifat **LIFO**, *Last In First Out*. Operasinya `push` (taruh di atas), `pop` (buang yang teratas), dan `top` (lihat yang teratas). Dipakai untuk rekursi (terlalu dalam menyebabkan *stack overflow*), DFS, pencocokan kurung, dan ekspresi **postfix**.\n\nContoh postfix `1 2 3 + - 4 ×`: push 1, 2, 3; `+` ambil 2 dan 3 → push 5; `-` ambil 1 dan 5 → push −4; push 4; `×` → **−16**. Perhatikan urutannya: operand yang di-pop **kedua** berada di kiri operator.\n\n**Queue** (antrean) bersifat **FIFO**, *First In First Out*. Operasinya `push` (masuk di belakang), `pop` (keluarkan yang paling depan), dan `front`. Dipakai untuk BFS.\n\nKedua struktur bisa dibuat dari **array + penunjuk**, dengan semua operasi $O(1)$.\n\nSoal telusur kode sering menanyakan isi stack/queue setelah serangkaian operasi. Tulis isinya sebagai deret di kertas, dan tandai ujung mana yang aktif.",
+    "kode": {
+      "pascal": "var tumpuk: array[1..1000] of longint;\n    puncak: longint = 0;\nprocedure push(x: longint);\nbegin puncak := puncak + 1; tumpuk[puncak] := x; end;\nprocedure pop;\nbegin puncak := puncak - 1; end;\n{ elemen teratas: tumpuk[puncak] }",
+      "cpp": "stack<int> s;   // LIFO\ns.push(5); s.push(7);\ncout << s.top();  // 7\ns.pop();\n\nqueue<int> q;   // FIFO\nq.push(5); q.push(7);\ncout << q.front();  // 5\nq.pop();"
+    }
+  },
+  {
+    "id": "m-sd-heap",
+    "subtopikId": "sd-heap",
+    "sumberId": "pemrograman-kompetitif-dasar-09-heap",
+    "judul": "Heap (priority queue) & heapsort",
+    "isi": "**Heap** menyimpan data dan selalu bisa memberi elemen **terbesar** (max-heap) atau **terkecil** (min-heap) dengan cepat: `push` $O(\\log N)$, `pop` $O(\\log N)$, `top` $O(1)$. Bandingkan dengan array yang diurutkan ulang setiap kali ditambah: $O(N \\log N)$.\n\n**Binary heap** berbentuk **complete binary tree** (semua tingkat penuh kecuali paling bawah, dan tingkat bawah terisi dari kiri), dengan sifat **setiap node ≥ anak-anaknya** (untuk max-heap).\n\n**Disimpan di array:** dengan indeks mulai dari 1, anak kiri node $i$ adalah $2i$, anak kanan $2i + 1$, dan orang tua $\\lfloor i/2 \\rfloor$ (dengan indeks dari 0: $2i + 1$, $2i + 2$, $\\lfloor (i-1)/2 \\rfloor$).\n\n- **Push:** taruh di posisi kosong paling akhir, lalu **naikkan**, yaitu tukar dengan orang tua selama orang tuanya lebih kecil\n- **Pop:** tukar akar dengan elemen terakhir, buang yang terakhir, lalu **turunkan** akar baru, yaitu tukar dengan anak **terbesar** selama anaknya lebih besar\n\nTinggi pohon $O(\\log N)$, jadi pertukarannya paling banyak $O(\\log N)$.\n\n**Heapsort:** masukkan semua data ke heap ($O(N)$ dengan *makeHeap*), lalu `pop` $N$ kali. Totalnya $O(N \\log N)$. Keunggulannya **partial sort**: untuk $K$ elemen terkecil cukup $O(N + K \\log N)$.\n\nHeap adalah \"mesin\" di balik **Dijkstra**. Di C++ tersedia `priority_queue`.",
+    "kode": {
+      "cpp": "priority_queue<int> maks;                              // max-heap\npriority_queue<int, vector<int>, greater<int>> mini;   // min-heap\nmaks.push(5); maks.push(7); maks.push(3);\ncout << maks.top();  // 7\nmaks.pop();          // sekarang top = 5"
+    }
+  },
+  {
+    "id": "m-sd-dsu",
+    "subtopikId": "sd-dsu",
+    "sumberId": "pemrograman-kompetitif-dasar-09-disjoint-set",
+    "judul": "Disjoint set (union-find)",
+    "isi": "Untuk dua operasi berulang: **gabung** kelompok $a$ dan $b$, dan **cek** apakah $a$ dan $b$ sekelompok. Dengan penjelajahan graf, setiap cek bisa $O(N)$. Dengan disjoint set, hampir $O(1)$.\n\n**Ide:** setiap kelompok punya satu **perwakilan**. Setiap elemen menyimpan `par[x]` (penunjuk ke \"atasan\"). Perwakilan menunjuk ke dirinya sendiri. Pada awalnya, `par[x] = x` untuk semua $x$.\n\n- **cari(x):** ikuti `par` sampai menemukan elemen yang menunjuk dirinya sendiri\n- **gabung(a, b):** `par[cari(a)] = cari(b)`. Yang diubah adalah **perwakilannya**, bukan $a$ sendiri\n- **cek(a, b):** `cari(a) == cari(b)`\n\n**Path compression:** saat `cari`, arahkan setiap elemen yang dilewati **langsung** ke perwakilan. Rantai panjang menjadi pendek, dan operasi berikutnya hampir $O(1)$.\n\nContoh dengan N = 5: gabung(1,4) → {1,4}; cek(1,2) → beda; gabung(1,2) → {1,2,4}; gabung(3,5) → {3,5}; gabung(2,3) → semuanya satu kelompok, sehingga cek(1,5) → sama.\n\nKegunaan utama: **Kruskal** (cek apakah edge membentuk cycle) dan soal \"berapa banyak kelompok setelah semua penggabungan\".",
+    "kode": {
+      "pascal": "function cari(x: longint): longint;\nbegin\n  if par[x] = x then cari := x\n  else begin\n    par[x] := cari(par[x]);   { path compression }\n    cari := par[x];\n  end;\nend;\n\nprocedure gabung(a, b: longint);\nbegin\n  par[cari(a)] := cari(b);\nend;",
+      "cpp": "int cari(int x) {\n  return par[x] == x ? x : par[x] = cari(par[x]);\n}\nvoid gabung(int a, int b) { par[cari(a)] = cari(b); }\n// inisialisasi: for (int i = 1; i <= N; i++) par[i] = i;"
+    }
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "m-aa-aljabar",
+    "subtopikId": "aa-aljabar",
+    "sumberId": "paket-03",
+    "judul": "Soal cerita aljabar: terjemahkan ke persamaan",
+    "isi": "Paket 3 menegaskan bahwa materinya adalah aljabar SMP. Kuncinya adalah **menerjemahkan cerita menjadi persamaan**, lalu menyelesaikannya.\n\nLangkah aman:\n\n- Tulis variabel untuk yang ditanya (dan yang belum diketahui)\n- Ubah setiap kalimat menjadi satu persamaan\n- Selesaikan, lalu **cek kembali** ke kalimat soal\n\n**Pola yang sering muncul:**\n\n- **Umur:** selisih umur dua orang **tidak pernah berubah**. Contoh: 7 tahun lalu 5 : 4 dan 5 tahun lagi 8 : 7. Tulis $4(a-7) = 5(g-7)$ dan $7(a+5) = 8(g+5)$, didapat $a = 27$, $g = 23$, selisih 4\n- **Kerja bersama:** pakai **laju** (bagian pekerjaan per satuan waktu). Jika A selesai dalam 30 menit dan B dalam 40 menit, laju bersama $\\frac{1}{30} + \\frac{1}{40} = \\frac{7}{120}$ per menit, jadi bersama-sama $\\frac{120}{7}$ menit\n- **Gerak:** jarak = kecepatan × waktu. Kecepatan rata-rata pulang-pergi **bukan** rata-rata dua kecepatan, tetapi total jarak ÷ total waktu\n- **Persen:** turun 20% berarti dikali 0,8; naik 20% lalu turun 20% hasilnya 0,96 kali semula, bukan kembali ke awal\n\n**Jebakan:** periksa apakah data soal konsisten. Jika hasilnya pecahan aneh atau tidak ada di opsi, baca ulang kalimatnya (misalnya \"dibulatkan ke atas\").",
+    "contohSoalId": "p03-01"
+  },
+  {
+    "id": "m-aa-deret",
+    "subtopikId": "aa-deret",
+    "sumberId": "paket-03",
+    "judul": "Rumus deret yang wajib hafal",
+    "isi": "Rumus tambahan di Paket 3:\n\n- $\\sum_{i=1}^{n} i = 1 + 2 + \\cdots + n = \\dfrac{n(n+1)}{2}$\n- $\\sum_{i=1}^{n} i^2 = \\dfrac{n(n+1)(2n+1)}{6}$\n- $\\sum_{i=1}^{n} i^3 = \\left(\\dfrac{n(n+1)}{2}\\right)^2$\n\n**Deret aritmetika** (beda tetap $b$): suku ke-$n$ $U_n = a + (n-1)b$, jumlah $S_n = \\frac{n}{2}(a + U_n)$.\n\n**Deret geometri** (rasio tetap $r \\ne 1$): $U_n = a r^{n-1}$, jumlah $S_n = a \\dfrac{r^n - 1}{r - 1}$. Contoh: $1 + 2 + 4 + \\cdots + 2^{n-1} = 2^n - 1$.\n\n**Teleskopik:** suku yang saling menghapus. $\\frac{1}{1 \\cdot 2} + \\frac{1}{2 \\cdot 3} + \\cdots + \\frac{1}{n(n+1)} = 1 - \\frac{1}{n+1}$, karena $\\frac{1}{k(k+1)} = \\frac1k - \\frac{1}{k+1}$.\n\n**Banyak suku** dari $a$ sampai $b$ dengan beda $d$: $\\frac{b - a}{d} + 1$. Kesalahan umum adalah lupa \"+1\".\n\n**Barisan selang-seling:** jika polanya tidak jelas, pisahkan suku posisi ganjil dan genap, misalnya 2, 5, 4, 15, 8, 45 menjadi 2, 4, 8 (×2) dan 5, 15, 45 (×3).\n\nDi soal kode, perulangan `for i := 1 to n do s := s + i` menghasilkan $\\frac{n(n+1)}{2}$. Kenali rumus ini supaya tidak perlu menelusuri satu per satu.",
+    "contohSoalId": "p02-10"
+  },
+  {
+    "id": "m-aa-analitik",
+    "subtopikId": "aa-analitik",
+    "sumberId": "paket-04",
+    "judul": "Penalaran analitik: teliti, tabel, dan eliminasi",
+    "isi": "Menurut Paket 4, soal analitik **tidak butuh materi khusus**, hanya analisis. Biasanya tidak sulit, tetapi **menjebak**. Kuncinya: kerjakan dengan hati-hati, dan latihan membuatmu makin cepat.\n\n**Teknik yang paling berguna:**\n\n- **Tabel / matriks kemungkinan:** untuk soal \"siapa duduk di mana\" atau \"siapa memakai apa\", buat tabel orang × posisi, lalu silang yang mustahil\n- **Mulai dari syarat paling ketat:** syarat yang langsung mengunci satu posisi dipakai lebih dulu\n- **Cek opsi:** untuk soal \"manakah yang mungkin / pasti benar\", uji setiap opsi terhadap semua syarat. Satu pelanggaran sudah cukup untuk mencoret opsi\n- **Bedakan \"mungkin\" dan \"pasti\":** *pasti* berarti benar di **semua** susunan yang sah; *mungkin* cukup benar di **satu** susunan\n- **Kasus per kasus:** jika buntu, ambil satu anggapan (misalnya A di kursi 1), telusuri, lalu ganti anggapan jika terjadi kontradiksi\n\n**Jebakan bahasa:** \"tidak lebih dari\" berarti $\\le$, \"paling sedikit\" berarti $\\ge$, \"di antara A dan B\" biasanya tidak termasuk A dan B, dan \"kiri\" bisa dilihat dari sudut pandang orangnya atau pembaca.\n\nDi bagian **Abstraksi Berpikir Komputasional** OSN-K (soal mirip Bebras), teknik yang sama sangat berguna.",
+    "contohSoalId": "p03-07"
+  },
+  {
+    "id": "m-aa-geometri",
+    "subtopikId": "aa-geometri",
+    "sumberId": "pemrograman-kompetitif-dasar-10-komputasi-geometri-dasar",
+    "judul": "Geometri komputasi dasar",
+    "isi": "**Titik** di bidang 2D adalah pasangan $(x, y)$, disimpan sebagai `record` (Pascal) atau `struct` (C++).\n\n**Garis:** $Ax + By = C$ atau $y = mx + c$ dengan $m = -\\frac{A}{B}$ dan $c = \\frac{C}{B}$. Bentuk $Ax + By = C$ lebih aman karena bisa menyatakan garis **vertikal** ($x = 3$ berarti $A = 1, B = 0, C = 3$), sedangkan gradien $m$ garis vertikal tidak terdefinisi.\n\n**Jarak Euclidean:** $\\text{dist}(A,B) = \\sqrt{(x_A - x_B)^2 + (y_A - y_B)^2}$. Contoh: dari $(-2,-3)$ ke $(6,3)$ adalah $\\sqrt{64 + 36} = 10$.\n\n**Segitiga:**\n\n- Pythagoras (siku-siku): $a^2 + b^2 = c^2$\n- Luas $= \\frac{\\text{alas} \\times \\text{tinggi}}{2}$\n- Rumus **Heron** (tanpa tinggi): $L = \\sqrt{s(s-a)(s-b)(s-c)}$ dengan $s = \\frac{a+b+c}{2}$\n- Jumlah sudut $180°$; segi-$N$: $180°(N-2)$\n\n**Lingkaran** berpusat $(x_p, y_p)$ berjari-jari $r$: $(x - x_p)^2 + (y - y_p)^2 = r^2$. Luas $\\pi r^2$, keliling $2\\pi r$.\n\n**Tentang $\\pi$:** $\\frac{22}{7} = 3{,}1428\\ldots$ hanya **pendekatan** ($\\pi = 3{,}14159\\ldots$). Pakai nilai yang diberikan soal. Di program, `acos(-1)`.\n\n**Presisi:** sebisa mungkin pakai bilangan bulat (misalnya bandingkan **kuadrat** jarak, bukan jaraknya). Jika terpaksa pakai `double`, bandingkan dengan toleransi: $|a - b| < \\varepsilon$, misalnya $\\varepsilon = 10^{-12}$.",
+    "kode": {
+      "pascal": "type titik = record x, y: real; end;\n\nfunction jarak(a, b: titik): real;\nbegin\n  jarak := sqrt(sqr(a.x - b.x) + sqr(a.y - b.y));\nend;",
+      "cpp": "struct Titik { double x, y; };\n\ndouble jarak(Titik a, Titik b) {\n  return sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));\n}\nbool sama(double a, double b) { return fabs(a - b) < 1e-12; }"
+    },
+    "contohSoalId": "p10-15"
+  }
+]

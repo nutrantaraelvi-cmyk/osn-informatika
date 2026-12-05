@@ -1,0 +1,610 @@
+[
+  {
+    "id": "p01-01",
+    "sumberId": "paket-01",
+    "nomorAsli": 1,
+    "subtopikId": "md-logika",
+    "tingkat": "mudah",
+    "tipe": "pg",
+    "teks": "Negasi yang tepat dari pernyataan \"Semua anak di kelasku suka bermain sepak bola dan bola basket\" adalah …",
+    "opsi": {
+      "A": "Setiap anak di kelasku suka bermain sepak bola dan bola basket",
+      "B": "Beberapa anak di kelasku suka bermain sepak bola dan bola basket",
+      "C": "Terdapat anak di kelasku yang tidak suka bermain sepak bola atau bola basket",
+      "D": "Semua anak di kelasku suka bermain sepak bola atau bola basket",
+      "E": "Ada anak di kelasku yang suka bermain sepak bola atau bola basket"
+    },
+    "kunci": "C",
+    "petunjuk": "Negasi dari \"semua\" adalah \"ada/terdapat\". Jangan lupa menegasikan bagian \"dan\".",
+    "pembahasan": "$\\neg\\forall x\\,(p \\land q) \\equiv \\exists x\\,(\\neg p \\lor \\neg q)$. Kuantor \"semua\" menjadi \"terdapat\", dan menurut De Morgan \"suka A dan B\" menjadi \"tidak suka A atau (tidak suka) B\".",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-02",
+    "sumberId": "paket-01",
+    "nomorAsli": 2,
+    "subtopikId": "md-logika",
+    "tingkat": "mudah",
+    "tipe": "pg",
+    "teks": "Pernyataan yang ekuivalen dengan pernyataan \"Jika saya rajin berlatih maka saya menang OSN\" adalah …",
+    "opsi": {
+      "A": "Saya rajin berlatih dan saya menang OSN",
+      "B": "Saya rajin berlatih atau saya menang OSN",
+      "C": "Saya tidak rajin berlatih tetapi saya menang OSN",
+      "D": "Saya tidak rajin berlatih atau saya menang OSN",
+      "E": "Saya tidak rajin berlatih dan saya tidak menang OSN"
+    },
+    "kunci": "D",
+    "petunjuk": "Ubah implikasi menjadi disjungsi.",
+    "pembahasan": "$p \\to q \\equiv \\neg p \\lor q$, yaitu \"saya tidak rajin berlatih atau saya menang OSN\".",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-03",
+    "sumberId": "paket-01",
+    "nomorAsli": 3,
+    "subtopikId": "md-kesimpulan",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Perhatikan pernyataan berikut.\n\nP: Jika saya belajar maka saya pintar\nQ: Jika saya pintar maka saya menang olimpiade\nR: Saya tidak belajar\n\nKesimpulan dari pernyataan-pernyataan di atas adalah …",
+    "opsi": {
+      "A": "Saya pintar",
+      "B": "Saya tidak pintar",
+      "C": "Saya menang olimpiade",
+      "D": "Saya tidak menang olimpiade",
+      "E": "Jawaban A, B, C, dan D salah"
+    },
+    "kunci": "E",
+    "petunjuk": "Dari $p \\to q$ dan $\\neg p$, apakah $\\neg q$ pasti benar?",
+    "pembahasan": "P dan Q memberi $b \\to m$ (silogisme). Diketahui $\\neg b$. Menolak anteseden ($\\neg b \\Rightarrow \\neg m$) bukan penarikan kesimpulan yang sah, jadi tidak ada kesimpulan pasti tentang pintar atau menang.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-04",
+    "sumberId": "paket-01",
+    "nomorAsli": 4,
+    "subtopikId": "md-kesimpulan",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Perhatikan pernyataan berikut.\n\nP: Jika saya makan pizza dan burger maka uang saya habis\nQ: Jika uang saya habis maka saya tidak bisa makan lagi\nR: Saya bisa makan lagi\n\nKesimpulan dari pernyataan-pernyataan di atas adalah …",
+    "opsi": {
+      "A": "Saya makan pizza dan burger",
+      "B": "Saya makan pizza atau burger",
+      "C": "Saya tidak makan pizza dan burger",
+      "D": "Saya tidak makan pizza atau burger",
+      "E": "Saya tidak makan pizza tetapi saya makan burger"
+    },
+    "kunci": "D",
+    "petunjuk": "Pakai modus tollens dua kali, lalu De Morgan.",
+    "pembahasan": "Dari Q dan R (modus tollens): uang tidak habis. Dari P (modus tollens): $\\neg(\\text{pizza} \\land \\text{burger}) \\equiv \\neg\\text{pizza} \\lor \\neg\\text{burger}$.",
+    "catatan": "Kalimat opsi C dan D ambigu dalam bahasa Indonesia. Bentuk logika yang benar adalah ¬pizza ∨ ¬burger, yang paling sesuai dengan D.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-05",
+    "sumberId": "paket-01",
+    "nomorAsli": 5,
+    "subtopikId": "md-boolean",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Apabila A bernilai TRUE, B bernilai FALSE, C bernilai TRUE, D bernilai FALSE, dan E bernilai TRUE, maka operasi boolean di bawah ini yang bernilai TRUE adalah …",
+    "opsi": {
+      "A": "NOT A AND (B OR C OR NOT(D AND NOT E))",
+      "B": "(NOT A OR NOT B OR NOT C OR D) AND NOT E",
+      "C": "(A AND (B OR NOT C)) OR NOT(D AND E)",
+      "D": "B OR (A AND NOT(C AND NOT D AND E))",
+      "E": "A AND B AND C AND D AND NOT E"
+    },
+    "kunci": "C",
+    "petunjuk": "Hitung bagian dalam kurung dulu.",
+    "pembahasan": "Opsi C: $(T \\land (F \\lor F)) \\lor \\neg(F \\land T) = F \\lor T = T$. Opsi lain: A diawali NOT A = F lalu AND → F; B diakhiri AND NOT E = F; D: $C \\land \\neg D \\land E = T$, jadi $A \\land F = F$, dan $F \\lor F = F$; E memuat B = F.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-06",
+    "sumberId": "paket-01",
+    "nomorAsli": 6,
+    "subtopikId": "md-boolean",
+    "tingkat": "mudah",
+    "tipe": "pg",
+    "teks": "P AND NOT(Q OR NOT R) hanya bernilai TRUE apabila P, Q, dan R berturut-turut bernilai …",
+    "opsi": {
+      "A": "TRUE, TRUE, TRUE",
+      "B": "TRUE, FALSE, TRUE",
+      "C": "TRUE, FALSE, FALSE",
+      "D": "TRUE, TRUE, FALSE",
+      "E": "FALSE, TRUE, TRUE"
+    },
+    "kunci": "B",
+    "petunjuk": "Sederhanakan NOT(Q OR NOT R) dengan De Morgan.",
+    "pembahasan": "$P \\land \\neg(Q \\lor \\neg R) \\equiv P \\land \\neg Q \\land R$, jadi P = TRUE, Q = FALSE, R = TRUE.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-07",
+    "sumberId": "paket-01",
+    "nomorAsli": 7,
+    "subtopikId": "md-boolean",
+    "tingkat": "mudah",
+    "tipe": "pg",
+    "teks": "Berapa banyak kemungkinan nilai boolean dari A dan B sehingga (A OR B) AND NOT(A OR B) bernilai TRUE?",
+    "opsi": {
+      "A": "1",
+      "B": "2",
+      "C": "3",
+      "D": "4",
+      "E": "Jawaban A, B, C, dan D salah"
+    },
+    "kunci": "E",
+    "petunjuk": "Misalkan X = A OR B.",
+    "pembahasan": "Bentuknya $X \\land \\neg X$ (kontradiksi), yang selalu FALSE. Banyak kemungkinannya 0, dan 0 tidak ada di opsi A–D.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-08",
+    "sumberId": "paket-01",
+    "nomorAsli": 8,
+    "subtopikId": "md-boolean",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Berapa banyak kemungkinan nilai boolean dari A, B, dan C sehingga NOT(NOT A OR NOT C) OR (B AND C) bernilai FALSE?",
+    "opsi": {
+      "A": "1",
+      "B": "2",
+      "C": "3",
+      "D": "4",
+      "E": "5"
+    },
+    "kunci": "E",
+    "petunjuk": "NOT(NOT A OR NOT C) = A AND C. Faktorkan C.",
+    "pembahasan": "Ekspresinya $(A \\land C) \\lor (B \\land C) = C \\land (A \\lor B)$. Bernilai FALSE jika C = F (4 kombinasi) atau C = T dengan A = B = F (1 kombinasi). Totalnya 5.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-09",
+    "sumberId": "paket-01",
+    "nomorAsli": 9,
+    "subtopikId": "md-teka-teki",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Suatu negara dihuni hanya oleh 3 kategori orang: tentara, teroris, dan penduduk biasa. Tentara selalu berkata jujur, teroris selalu berbohong, sedangkan penduduk biasa bisa jujur atau bohong. Anda bertemu A, B, dan C:\n\nA: C adalah teroris\nB: A adalah tentara\nC: Aku hanyalah penduduk biasa\n\nJika ketiganya memiliki kategori yang berbeda, maka tentara, teroris, dan penduduk biasa berturut-turut adalah …",
+    "opsi": {
+      "A": "A, B, C",
+      "B": "A, C, B",
+      "C": "B, A, C",
+      "D": "C, B, A",
+      "E": "B, C, A"
+    },
+    "kunci": "B",
+    "petunjuk": "Coba setiap orang sebagai tentara.",
+    "pembahasan": "Jika B tentara, maka A tentara (kontradiksi). Jika C tentara, ucapannya \"aku penduduk biasa\" salah (kontradiksi). Jadi A tentara, sehingga C teroris (ucapan A benar) dan B penduduk biasa. Cek: C (teroris) berbohong dengan mengaku penduduk biasa ✓.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-10",
+    "sumberId": "paket-01",
+    "nomorAsli": 10,
+    "subtopikId": "md-teka-teki",
+    "tingkat": "sulit",
+    "tipe": "pg",
+    "teks": "Seorang detektif menangani kasus dengan 4 tersangka A, B, C, D. Fakta yang diperoleh:\n\n- Jika A berkata jujur, maka B berkata jujur.\n- Jika C berkata bohong, maka D berkata jujur.\n- Salah satu dari B dan C berkata jujur.\n- B berkata jujur jika dan hanya jika D berkata bohong.\n\nSiapa yang berkata jujur?",
+    "opsi": {
+      "A": "A dan C",
+      "B": "C dan D",
+      "C": "A dan B",
+      "D": "A dan D",
+      "E": "Tidak dapat ditentukan"
+    },
+    "kunci": "B",
+    "petunjuk": "Bagi kasus: B jujur atau C jujur.",
+    "pembahasan": "Kasus B jujur, C bohong: dari fakta 4, D bohong; dari fakta 2, D jujur (kontradiksi). Jadi B bohong dan C jujur. Dari fakta 4, D jujur. Dari fakta 1 (kontraposisi), A bohong. Yang jujur adalah C dan D.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-11",
+    "sumberId": "paket-01",
+    "nomorAsli": 11,
+    "subtopikId": "md-teka-teki",
+    "tingkat": "sulit",
+    "tipe": "pg",
+    "teks": "Di suatu pulau ada 2 macam orang: prajurit (selalu jujur) dan pencuri (selalu bohong). Anda bertemu A, B, dan C:\n\nA: Hanya satu di antara kami yang merupakan prajurit\nB: Setidaknya satu dari antara kita adalah prajurit\nC: A bukanlah prajurit\n\nSiapakah yang merupakan prajurit?",
+    "opsi": {
+      "A": "Hanya A",
+      "B": "Hanya B",
+      "C": "Hanya C",
+      "D": "A dan B saja",
+      "E": "B dan C saja"
+    },
+    "kunci": "E",
+    "petunjuk": "Mulai dari B: apa yang terjadi jika B pencuri?",
+    "pembahasan": "Jika B pencuri, tidak ada prajurit sama sekali, padahal ucapan C (\"A bukan prajurit\") menjadi benar (kontradiksi). Jadi B prajurit. Jika A prajurit, berarti ada dua prajurit, sehingga ucapan A salah (kontradiksi). Jadi A pencuri, ucapan C benar, dan C prajurit.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-12",
+    "sumberId": "paket-01",
+    "nomorAsli": 12,
+    "subtopikId": "md-himpunan",
+    "tingkat": "mudah",
+    "tipe": "pg",
+    "teks": "Suatu kelas memiliki N siswa. Terdapat 13 orang suka Aritmetika, 19 orang suka Algoritma, 4 orang suka keduanya, dan 1 orang tidak suka keduanya. Berapakah nilai N?",
+    "opsi": {
+      "A": "27",
+      "B": "29",
+      "C": "33",
+      "D": "35",
+      "E": "37"
+    },
+    "kunci": "B",
+    "petunjuk": "$|A \\cup B| = |A| + |B| - |A \\cap B|$",
+    "pembahasan": "$N = 13 + 19 - 4 + 1 = 29$.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-13",
+    "sumberId": "paket-01",
+    "nomorAsli": 13,
+    "subtopikId": "md-himpunan",
+    "tingkat": "sulit",
+    "tipe": "pg",
+    "teks": "Suatu kelas terdiri atas 100 siswa: 54 suka mi rebus, 45 suka rendang, 70 suka ayam goreng, dan 8 tidak suka ketiganya. Jika 10 anak suka ketiganya, berapa banyak siswa yang suka lebih dari 1 jenis makanan?",
+    "opsi": {
+      "A": "57",
+      "B": "67",
+      "C": "77",
+      "D": "87",
+      "E": "97"
+    },
+    "kunci": "B",
+    "petunjuk": "Cari jumlah irisan berpasangan dengan inklusi–eksklusi 3 himpunan.",
+    "pembahasan": "$|A \\cup B \\cup C| = 92 = 169 - \\Sigma_2 + 10$, sehingga $\\Sigma_2 = 87$. $\\Sigma_2$ = (tepat dua) + 3·(ketiganya), jadi tepat dua = 87 − 30 = 57. Lebih dari satu = 57 + 10 = 67.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-14",
+    "sumberId": "paket-01",
+    "nomorAsli": 14,
+    "subtopikId": "md-himpunan",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "(Data sama dengan soal 13.) Jika terdapat 83 anak yang suka hanya dua jenis makanan, berapa banyak siswa yang suka hanya 1 jenis makanan atau ketiganya?",
+    "opsi": {
+      "A": "7",
+      "B": "9",
+      "C": "17",
+      "D": "19",
+      "E": "21"
+    },
+    "kunci": "B",
+    "petunjuk": "Siswa yang suka minimal satu jenis = 100 − 8.",
+    "pembahasan": "Ada 92 siswa yang suka minimal satu jenis. Sisanya, 92 − 83 = 9, suka tepat satu jenis atau ketiganya.",
+    "catatan": "Data soal ini tidak konsisten secara matematis (jika dihitung, banyak siswa yang suka ketiganya jadi negatif). Jawaban yang dimaksud penyusun soal adalah 9.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-15",
+    "sumberId": "paket-01",
+    "nomorAsli": 15,
+    "subtopikId": "md-keterbagian",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Berapa banyak bilangan bulat dari 300 hingga 500 yang habis dibagi 5 atau 7?",
+    "opsi": {
+      "A": "6",
+      "B": "64",
+      "C": "65",
+      "D": "70",
+      "E": "71"
+    },
+    "kunci": "B",
+    "petunjuk": "Hitung kelipatan 5, kelipatan 7, lalu kurangi kelipatan 35.",
+    "pembahasan": "Kelipatan 5: 300…500 → 41. Kelipatan 7: 301…497 → 29. Kelipatan 35: 315…490 → 6. Jadi 41 + 29 − 6 = 64.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-16",
+    "sumberId": "paket-01",
+    "nomorAsli": 16,
+    "subtopikId": "md-keterbagian",
+    "tingkat": "mudah",
+    "tipe": "pg",
+    "teks": "Berapa banyak bilangan bulat dari 300 hingga 500 yang habis dibagi 5 dan 7?",
+    "opsi": {
+      "A": "6",
+      "B": "64",
+      "C": "65",
+      "D": "70",
+      "E": "71"
+    },
+    "kunci": "A",
+    "petunjuk": "Habis dibagi 5 dan 7 berarti habis dibagi 35.",
+    "pembahasan": "Kelipatan 35 dari 300 sampai 500: 315, 350, 385, 420, 455, 490, jadi ada 6.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-17",
+    "sumberId": "paket-01",
+    "nomorAsli": 17,
+    "subtopikId": "md-keterbagian",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Berapa banyak bilangan bulat di antara 300 dan 700 yang dapat dibagi 3 dan 4 tetapi tidak dapat dibagi 7?",
+    "opsi": {
+      "A": "26",
+      "B": "27",
+      "C": "28",
+      "D": "29",
+      "E": "30"
+    },
+    "kunci": "D",
+    "petunjuk": "Habis dibagi 3 dan 4 berarti habis dibagi 12. Kurangi kelipatan 84.",
+    "pembahasan": "Habis dibagi 3 dan 4 sama dengan habis dibagi $\\text{KPK}(3,4) = 12$. Yang tidak boleh adalah kelipatan $\\text{KPK}(12,7) = 84$. Hitung dengan selisih prefiks dari 1..700 dikurangi 1..299:\n\n- Kelipatan 12: $\\lfloor 700/12 \\rfloor - \\lfloor 299/12 \\rfloor = 58 - 24 = 34$ (yaitu 300, 312, …, 696)\n- Kelipatan 84: $\\lfloor 700/84 \\rfloor - \\lfloor 299/84 \\rfloor = 8 - 3 = 5$ (336, 420, 504, 588, 672)\n\nJadi $34 - 5 = 29$.\n\nPengecoh 28: lupa bahwa 300 sendiri kelipatan 12.",
+    "catatan": "Pembahasan resmi (di PDF Paket 2) menghitung 300 sampai 700 inklusif, jadi 300 ikut dihitung. Jika \"di antara\" ditafsirkan tanpa 300, jawabannya 28.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-18",
+    "sumberId": "paket-01",
+    "nomorAsli": 18,
+    "subtopikId": "md-permutasi",
+    "tingkat": "mudah",
+    "tipe": "pg",
+    "teks": "Ani, Budi, Cici, Dengklek, dan Edo ingin duduk di 5 kursi yang berjejer. Jika Dengklek ingin duduk bersebelahan dengan Ani, berapa banyak susunan tempat duduk berbeda?",
+    "opsi": {
+      "A": "12",
+      "B": "24",
+      "C": "48",
+      "D": "96",
+      "E": "120"
+    },
+    "kunci": "C",
+    "petunjuk": "Gabungkan Dengklek dan Ani menjadi satu blok.",
+    "pembahasan": "Ada 4 unit (blok DA + 3 orang) → 4! = 24 susunan, dan blok bisa DA atau AD → ×2 = 48.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-19",
+    "sumberId": "paket-01",
+    "nomorAsli": 19,
+    "subtopikId": "md-permutasi",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Sama seperti soal 18, tetapi kursinya disusun melingkar. Berapa banyak susunan tempat duduk berbeda?",
+    "opsi": {
+      "A": "12",
+      "B": "24",
+      "C": "48",
+      "D": "96",
+      "E": "120"
+    },
+    "kunci": "A",
+    "petunjuk": "Permutasi siklis n unit = (n − 1)!",
+    "pembahasan": "Ada 4 unit melingkar → (4 − 1)! = 6, dikali 2 urutan dalam blok = 12.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-20",
+    "sumberId": "paket-01",
+    "nomorAsli": 20,
+    "subtopikId": "md-permutasi",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Suatu kata disebut cantik jika tersusun atas 3 huruf (A–Z), dengan huruf pertama sama dengan huruf kedua atau huruf kedua sama dengan huruf ketiga. Berapa banyak kata cantik yang mungkin?",
+    "opsi": {
+      "A": "650",
+      "B": "676",
+      "C": "1300",
+      "D": "1326",
+      "E": "1352"
+    },
+    "kunci": "D",
+    "petunjuk": "Inklusi–eksklusi: kata dengan ketiga huruf sama terhitung dua kali.",
+    "pembahasan": "Huruf 1 = 2: $26^2$. Huruf 2 = 3: $26^2$. Ketiganya sama: 26. Totalnya 676 + 676 − 26 = 1326.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-21",
+    "sumberId": "paket-01",
+    "nomorAsli": 21,
+    "subtopikId": "md-permutasi",
+    "tingkat": "mudah",
+    "tipe": "pg",
+    "teks": "Berapa banyak susunan kata berbeda yang dapat dibuat dari huruf-huruf penyusun kata \"HAHAHIHI\"?",
+    "opsi": {
+      "A": "30",
+      "B": "60",
+      "C": "210",
+      "D": "420",
+      "E": "840"
+    },
+    "kunci": "D",
+    "petunjuk": "Permutasi dengan unsur berulang.",
+    "pembahasan": "Ada H ×4, A ×2, I ×2: $\\frac{8!}{4!\\,2!\\,2!} = 420$.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-22",
+    "sumberId": "paket-01",
+    "nomorAsli": 22,
+    "subtopikId": "md-permutasi",
+    "tingkat": "sulit",
+    "tipe": "pg",
+    "teks": "Berapa banyak susunan kata berbeda yang dapat dibuat dari huruf-huruf penyusun kata \"HAHAHIHI\" tetapi huruf I dan A harus bersebelahan?",
+    "opsi": {
+      "A": "30",
+      "B": "60",
+      "C": "210",
+      "D": "420",
+      "E": "840"
+    },
+    "kunci": "B",
+    "petunjuk": "Bentuk dua blok yang masing-masing berisi satu I dan satu A.",
+    "pembahasan": "Dua blok (IA/AI) + 4 H. Jika kedua blok IA: $\\frac{6!}{4!\\,2!} = 15$. Jika kedua blok AI: 15. Jika satu IA dan satu AI: $\\frac{6!}{4!} = 30$. Totalnya 60.",
+    "catatan": "Ditafsirkan setiap I harus menempel dengan satu A.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-23",
+    "sumberId": "paket-01",
+    "nomorAsli": 23,
+    "subtopikId": "md-kombinasi",
+    "tingkat": "mudah",
+    "tipe": "pg",
+    "teks": "Pak Dengklek berada di titik (x, y) dan hanya bisa berpindah ke (x+1, y) atau (x, y+1). Jika ia berada di (0, 0) dan ingin menuju (5, 5), berapa banyak rute berbeda?",
+    "opsi": {
+      "A": "56",
+      "B": "126",
+      "C": "210",
+      "D": "252",
+      "E": "462"
+    },
+    "kunci": "D",
+    "petunjuk": "Pilih posisi 5 langkah kanan di antara 10 langkah.",
+    "pembahasan": "$\\binom{10}{5} = 252$.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-24",
+    "sumberId": "paket-01",
+    "nomorAsli": 24,
+    "subtopikId": "md-kombinasi",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "(Aturan gerak sama dengan soal 23.) Jika Pak Dengklek berada di (0, t) dengan t sembarang bilangan bulat positif dan ingin menuju (5, 5), berapa total semua rute berbeda untuk setiap t yang mungkin?",
+    "opsi": {
+      "A": "56",
+      "B": "126",
+      "C": "210",
+      "D": "252",
+      "E": "462"
+    },
+    "kunci": "C",
+    "petunjuk": "t hanya bisa 1 sampai 5.",
+    "pembahasan": "$\\sum_{t=1}^{5} \\binom{10-t}{5} = 126 + 56 + 21 + 6 + 1 = 210$ (identitas hockey-stick: $\\binom{10}{6}$).",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-25",
+    "sumberId": "paket-01",
+    "nomorAsli": 25,
+    "subtopikId": "md-kombinasi",
+    "tingkat": "sulit",
+    "tipe": "pg",
+    "teks": "(Aturan gerak sama dengan soal 23.) Jika Pak Dengklek berada di (0, t) dengan t sembarang bilangan bulat positif dan ingin menuju (2, 20), berapa total semua rute berbeda untuk setiap t yang mungkin?",
+    "opsi": {
+      "A": "969",
+      "B": "1140",
+      "C": "1330",
+      "D": "1540",
+      "E": "1771"
+    },
+    "kunci": "D",
+    "petunjuk": "Misalkan k = 20 − t, lalu pakai hockey-stick.",
+    "pembahasan": "$\\sum_{k=0}^{19} \\binom{k+2}{2} = \\binom{22}{3} = 1540$.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-26",
+    "sumberId": "paket-01",
+    "nomorAsli": 26,
+    "subtopikId": "md-kombinasi",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Pak Dengklek menjual balon merah, kuning, dan hijau. Balon merah dibatasi maksimal 2 buah per pembeli. Jika Anda ingin membeli 10 balon, berapa banyak susunan balon berbeda yang dapat dibeli?",
+    "opsi": {
+      "A": "96",
+      "B": "66",
+      "C": "60",
+      "D": "36",
+      "E": "30"
+    },
+    "kunci": "E",
+    "petunjuk": "Untuk setiap banyak balon merah r, hitung pasangan (kuning, hijau).",
+    "pembahasan": "r = 0: 11 cara, r = 1: 10 cara, r = 2: 9 cara. Totalnya 30.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-27",
+    "sumberId": "paket-01",
+    "nomorAsli": 27,
+    "subtopikId": "md-kombinasi",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Dalam suatu pesta yang dihadiri 20 pasang suami-istri, mereka saling berjabat tangan. Orang yang berbeda jenis kelamin tidak berjabat tangan kecuali dengan pasangannya sendiri. Berapa banyak jabat tangan yang terjadi?",
+    "opsi": {
+      "A": "400",
+      "B": "380",
+      "C": "360",
+      "D": "800",
+      "E": "820"
+    },
+    "kunci": "A",
+    "petunjuk": "Hitung jabat tangan sesama pria, sesama wanita, dan antarpasangan.",
+    "pembahasan": "$\\binom{20}{2} + \\binom{20}{2} + 20 = 190 + 190 + 20 = 400$.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-28",
+    "sumberId": "paket-01",
+    "nomorAsli": 28,
+    "subtopikId": "md-peluang",
+    "tingkat": "mudah",
+    "tipe": "pg",
+    "teks": "Dalam suatu kotak terdapat 2 bola merah, 3 bola biru, dan 4 bola hijau. Berapa peluang mendapatkan 1 bola merah dan 2 bola hijau jika 3 bola diambil sekaligus?",
+    "opsi": {
+      "A": "1/5",
+      "B": "1/6",
+      "C": "1/7",
+      "D": "1/8",
+      "E": "1/9"
+    },
+    "kunci": "C",
+    "petunjuk": "$P = n(E)/n(S)$ dengan kombinasi.",
+    "pembahasan": "$\\frac{\\binom{2}{1}\\binom{4}{2}}{\\binom{9}{3}} = \\frac{12}{84} = \\frac{1}{7}$.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-29",
+    "sumberId": "paket-01",
+    "nomorAsli": 29,
+    "subtopikId": "md-keterbagian",
+    "tingkat": "sedang",
+    "tipe": "pg",
+    "teks": "Berapa banyak tahun kabisat dalam jangkauan tahun 1000 hingga 2018?",
+    "opsi": {
+      "A": "250",
+      "B": "249",
+      "C": "248",
+      "D": "247",
+      "E": "246"
+    },
+    "kunci": "D",
+    "petunjuk": "Tahun abad hanya kabisat jika habis dibagi 400.",
+    "pembahasan": "Kelipatan 4 dari 1000 sampai 2016: 255. Ada 11 tahun abad (1000…2000); yang habis dibagi 400 hanya 1200, 1600, 2000. Kurangi 8 → 247.",
+    "statusKunci": "resmi"
+  },
+  {
+    "id": "p01-30",
+    "sumberId": "paket-01",
+    "nomorAsli": 30,
+    "subtopikId": "md-keterbagian",
+    "tingkat": "sulit",
+    "tipe": "pg",
+    "teks": "Sebuah bilangan disebut \"terlihat prima\" jika bilangan itu komposit (bukan 1 dan bukan prima) tetapi tidak habis dibagi 2, 3, maupun 5. Tiga bilangan \"terlihat prima\" pertama adalah 49, 77, dan 91. Diketahui ada 168 bilangan prima di antara 1 sampai 1000. Berapa banyak bilangan \"terlihat prima\" di antara 1 sampai 1000?",
+    "opsi": {
+      "A": "98",
+      "B": "99",
+      "C": "100",
+      "D": "101",
+      "E": "102"
+    },
+    "kunci": "C",
+    "petunjuk": "Hitung bilangan yang tidak habis dibagi 2, 3, 5, lalu kurangi 1 dan bilangan prima.",
+    "pembahasan": "Dengan inklusi–eksklusi: 1000 − 500 − 333 − 200 + 166 + 100 + 66 − 33 = 266 bilangan tidak habis dibagi 2, 3, 5. Kurangi angka 1 dan 168 − 3 = 165 bilangan prima selain 2, 3, 5: 266 − 1 − 165 = 100.",
+    "catatan": "Soal yang sama muncul sebagai nomor 1 Paket 13. Pembahasannya menulis D (101) karena belum mengeluarkan 1. Jawaban C (100) mengikuti definisi soal dan pembahasan resmi Paket 1.",
+    "labelSumberLain": [
+      "paket-13"
+    ],
+    "statusKunci": "resmi"
+  }
+]

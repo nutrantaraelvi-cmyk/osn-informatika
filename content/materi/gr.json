@@ -1,0 +1,56 @@
+[
+  {
+    "id": "m-gr-dasar",
+    "subtopikId": "gr-dasar",
+    "sumberId": "pemrograman-kompetitif-dasar-08-perkenalan-graph",
+    "judul": "Graf: istilah, jenis & representasi",
+    "isi": "**Graf** = kumpulan **node** (vertex, simpul) dan **edge** (sisi) yang menghubungkan dua node. Kota dan jalan, orang dan pertemanan, petak labirin dan langkah: semuanya bisa dimodelkan sebagai graf.\n\n**Istilah penting:**\n\n- **Degree** = banyak edge yang menempel ke node. Jumlah semua degree $= 2E$, sehingga banyak node berderajat ganjil **selalu genap**\n- **Berarah / tak berarah:** edge searah (A → B) atau dua arah\n- **Berbobot / tak berbobot:** edge punya nilai (jarak, biaya, waktu) atau tidak\n- **Tree:** graf terhubung tanpa cycle, selalu punya tepat $V - 1$ edge\n- **DAG** (*directed acyclic graph*): graf berarah tanpa cycle\n\n**Representasi di program** (V node, E edge, K tetangga):\n\n- **Adjacency matrix** `m[a][b]`: cek terhubung $O(1)$, daftar tetangga $O(V)$, memori $O(V^2)$. Untuk graf tak berarah, matriksnya simetris\n- **Adjacency list** (daftar tetangga tiap node): daftar tetangga $O(K)$, memori $O(E)$. Paling sering dipakai\n- **Edge list** (daftar semua edge): memori $O(E)$, cocok untuk Kruskal\n\nSaat mengerjakan soal di kertas, **gambar ulang grafnya** dan tulis degree setiap node. Banyak soal (Euler, pewarnaan, jalur) langsung terlihat dari situ.",
+    "kode": {
+      "pascal": "{ adjacency matrix untuk graf tak berarah, node 1..N }\nvar adj: array[1..100, 1..100] of boolean;\n{ menambah edge a-b }\nadj[a, b] := true;\nadj[b, a] := true;",
+      "cpp": "// adjacency list, node 1..N\nvector<int> adj[N + 1];\n// menambah edge tak berarah a-b\nadj[a].push_back(b);\nadj[b].push_back(a);\n// graf berbobot: vector<pair<int,int>> adj[N + 1]; adj[a].push_back({b, w});"
+    },
+    "contohSoalId": "p05-03"
+  },
+  {
+    "id": "m-gr-traversal",
+    "subtopikId": "gr-traversal",
+    "sumberId": "paket-05",
+    "judul": "DFS & BFS (dan BFS untuk jalur terpendek)",
+    "isi": "Keduanya mengunjungi semua node yang terhubung dengan node awal, masing-masing tepat sekali. Kompleksitas $O(V + E)$ dengan adjacency list.\n\n- **DFS** (*Depth-First Search*): masuk **sedalam mungkin** dulu, mundur jika buntu. Diimplementasikan dengan **rekursi** atau **stack**. Cocok untuk mengecek keterhubungan, menghitung komponen (*flood fill*), dan mencari jalur apa saja\n- **BFS** (*Breadth-First Search*): menyebar **lapis demi lapis**, dari jarak 0, lalu jarak 1, jarak 2, dan seterusnya. Diimplementasikan dengan **queue**\n\n**Fakta terpenting:** pada graf **tak berbobot** (setiap langkah bernilai sama), BFS **selalu** menemukan jalur terpendek. DFS **tidak** menjamin jalur terpendek.\n\n**Grid / labirin** adalah graf: setiap petak kosong adalah node, dan dua petak bersebelahan (atas, bawah, kiri, kanan) dihubungkan edge. Untuk mengerjakan di kertas, tulis angka jarak di setiap petak mulai dari 0 di petak awal, lalu 1 di tetangganya, dan seterusnya. Angka di petak tujuan = langkah minimum.\n\n**Jebakan:** \"banyak langkah\" = banyak perpindahan, satu lebih sedikit dari banyak petak yang diinjak (lihat p05-25).\n\nBFS juga dipakai pada **graf keadaan**: node berupa keadaan (misalnya angka gembok), edge berupa satu aksi. Jika target tidak pernah dikunjungi, target mustahil dicapai.",
+    "kode": {
+      "pascal": "{ BFS dari node s; jarak[v] = -1 artinya belum dikunjungi }\nfor v := 1 to n do jarak[v] := -1;\nkepala := 1; ekor := 1; antre[1] := s; jarak[s] := 0;\nwhile kepala <= ekor do begin\n  u := antre[kepala]; kepala := kepala + 1;\n  for v := 1 to n do\n    if adj[u, v] and (jarak[v] = -1) then begin\n      jarak[v] := jarak[u] + 1;\n      ekor := ekor + 1; antre[ekor] := v;\n    end;\nend;",
+      "cpp": "vector<int> jarak(N + 1, -1);\nqueue<int> q;\nq.push(s); jarak[s] = 0;\nwhile (!q.empty()) {\n  int u = q.front(); q.pop();\n  for (int v : adj[u])\n    if (jarak[v] == -1) {\n      jarak[v] = jarak[u] + 1;\n      q.push(v);\n    }\n}"
+    },
+    "contohSoalId": "p05-23"
+  },
+  {
+    "id": "m-gr-dijkstra",
+    "subtopikId": "gr-shortest",
+    "sumberId": "paket-05",
+    "judul": "Dijkstra: jalur terpendek pada graf berbobot",
+    "isi": "Jika edge punya bobot berbeda (jarak, biaya), BFS tidak lagi benar. Gunakan **Dijkstra**.\n\n**Algoritma:**\n\n- Isi `jarak[awal] = 0`, node lain $\\infty$\n- Ulangi: pilih node **belum final** dengan jarak **terkecil** (sebut CUR), lalu tandai final\n- Untuk setiap tetangga NEXT dengan bobot $w$: jika `jarak[CUR] + w < jarak[NEXT]`, perbarui `jarak[NEXT]` (*relaksasi*)\n\nDi komputer, node terkecil diambil dengan **priority queue** (heap), sehingga kompleksitasnya $O((V + E) \\log V)$.\n\n**Mengerjakan di kertas:** buat tabel jarak semua node. Setiap putaran, lingkari node terkecil yang belum dilingkari, lalu perbarui tetangganya. Node yang sudah dilingkari tidak berubah lagi.\n\n**Syarat:** semua bobot **tidak negatif**. Dengan bobot negatif, Dijkstra bisa salah.\n\n**Variasi soal:**\n\n- Jalan **searah**: hanya relaksasi sesuai arah panah\n- \"Harus lewat X\": jarak(awal, X) + jarak(X, tujuan)\n- Waktu tunggu di node: tambahkan ke bobot\n- Jika semua bobot sama, cukup pakai BFS",
+    "kode": {
+      "cpp": "// dist[v] = jarak terpendek dari s; adj[u] berisi {v, w}\nvector<long long> dist(N + 1, LLONG_MAX);\npriority_queue<pair<long long,int>, vector<pair<long long,int>>, greater<>> pq;\ndist[s] = 0; pq.push({0, s});\nwhile (!pq.empty()) {\n  auto [d, u] = pq.top(); pq.pop();\n  if (d > dist[u]) continue;          // sudah ada jarak lebih baik\n  for (auto [v, w] : adj[u])\n    if (dist[u] + w < dist[v]) {\n      dist[v] = dist[u] + w;\n      pq.push({dist[v], v});\n    }\n}"
+    },
+    "contohSoalId": "p05-06"
+  },
+  {
+    "id": "m-gr-mst",
+    "subtopikId": "gr-mst",
+    "sumberId": "paket-05",
+    "judul": "Minimum Spanning Tree dengan Kruskal",
+    "isi": "**Spanning tree** = pilihan $V - 1$ edge yang menghubungkan **semua** node tanpa cycle. **MST** = spanning tree dengan total bobot **terkecil**. Kata kunci di soal: \"semua kota terhubung dengan biaya minimum\".\n\n**Kruskal** (greedy):\n\n- Urutkan edge dari bobot **terkecil**\n- Ambil edge itu jika kedua ujungnya **belum terhubung**; lewati jika akan membentuk cycle\n- Berhenti setelah mengambil $V - 1$ edge\n\nMengecek \"sudah terhubung?\" dilakukan cepat dengan struktur data **disjoint set** (lihat materi Struktur Data).\n\n**Contoh** (Paket 5 no. 16): A–D 4 ambil, A–C 6 ambil, C–D 7 lewati (cycle), C–E 7 ambil, lalu B–C 9 ambil. Total $4 + 6 + 7 + 9 = 26$.\n\n**Catatan:**\n\n- MST **tidak sama** dengan jalur terpendek antara dua kota. Jangan tertukar dengan Dijkstra\n- Jika ada edge berbobot sama, MST-nya bisa lebih dari satu, tetapi **total bobotnya** tetap sama\n- Edge dengan bobot terkecil selalu termasuk MST\n- Alternatif: **Prim**, yaitu tumbuhkan pohon dari satu node dengan menambah edge termurah yang keluar dari pohon",
+    "kode": {
+      "cpp": "// edges: {w, a, b}; par[] = disjoint set\nsort(edges.begin(), edges.end());\nlong long total = 0;\nfor (auto [w, a, b] : edges)\n  if (cari(a) != cari(b)) {   // belum terhubung\n    gabung(a, b);\n    total += w;\n  }"
+    },
+    "contohSoalId": "p05-01"
+  },
+  {
+    "id": "m-gr-lain",
+    "subtopikId": "gr-lain",
+    "sumberId": "paket-05",
+    "judul": "Pewarnaan graf, Euler, Hamilton & matching",
+    "isi": "**Pewarnaan graf:** warnai node supaya dua node bertetangga berbeda warna, dengan warna sesedikit mungkin. Mencari minimum pastinya sulit (NP-complete). **Welsh-Powell** memberi batas atas: urutkan node dari degree terbesar, lalu beri setiap node warna bernomor terkecil yang belum dipakai tetangganya. Setelah itu cek apakah bisa lebih sedikit.\n\nBatas bawah: ada segitiga, berarti perlu ≥ 3 warna; cycle ganjil ≥ 3; tanpa cycle ganjil (bipartit) cukup 2. Peta yang dibelah garis lurus dari tepi ke tepi selalu cukup **2 warna**.\n\n**Euler** (lewati setiap **edge** tepat sekali):\n\n- **Cycle** Euler (kembali ke awal): semua degree **genap**\n- **Path** Euler: tepat **0 atau 2** node berdegree ganjil, dan keduanya menjadi titik awal dan akhir\n- Menambah edge minimum: untuk path $\\frac{k - 2}{2}$, untuk cycle $\\frac{k}{2}$, dengan $k$ = banyak node ganjil. Baca baik-baik apakah harus kembali ke awal!\n\n**Hamilton** (kunjungi setiap **node** tepat sekali): tidak ada rumus cepat, jadi coba-coba dengan sistematis. Pada graf lengkap $N$ node ada $N!$ urutan, atau $N!/2$ jika arah tidak dibedakan.\n\n**Matching & edge cover** (Paket 5 no. 14, 15, 29, 30): pasangkan node bertetangga tanpa berbagi node. Trik papan catur: setiap pasangan petak bersebelahan berisi satu petak gelap dan satu terang, jadi matching ≤ banyak warna yang lebih sedikit. Kertas 1 × 2 minimum = petak − matching maksimum.\n\n**Articulation point** = node yang jika dihapus memutus graf (p05-13).",
+    "contohSoalId": "p05-04"
+  }
+]

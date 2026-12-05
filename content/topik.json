@@ -1,0 +1,89 @@
+[
+  {
+    "id": "md",
+    "nama": "Matematika Diskrit",
+    "urutan": 1,
+    "subtopik": [
+      { "id": "md-logika", "nama": "Logika & ekuivalensi" },
+      { "id": "md-kesimpulan", "nama": "Penarikan kesimpulan" },
+      { "id": "md-boolean", "nama": "Ekspresi boolean" },
+      { "id": "md-teka-teki", "nama": "Teka-teki jujur/bohong" },
+      { "id": "md-himpunan", "nama": "Himpunan & inklusi–eksklusi" },
+      { "id": "md-keterbagian", "nama": "Pencacahan keterbagian" },
+      { "id": "md-permutasi", "nama": "Permutasi" },
+      { "id": "md-kombinasi", "nama": "Kombinasi & lintasan grid" },
+      { "id": "md-peluang", "nama": "Peluang" },
+      { "id": "md-sarang-merpati", "nama": "Prinsip sarang merpati" }
+    ]
+  },
+  {
+    "id": "tb",
+    "nama": "Teori Bilangan",
+    "urutan": 2,
+    "subtopik": [
+      { "id": "tb-prima", "nama": "Bilangan prima" },
+      { "id": "tb-fpb", "nama": "FPB, KPK & algoritma Euclid" },
+      { "id": "tb-faktor", "nama": "Faktor, sigma, tau & phi" },
+      { "id": "tb-modulo", "nama": "Modulo & sisa pembagian" },
+      { "id": "tb-lanjut", "nama": "Extended Euclid, Diophantine, CRT" }
+    ]
+  },
+  {
+    "id": "aa",
+    "nama": "Aritmetika & Analitik",
+    "urutan": 3,
+    "subtopik": [
+      { "id": "aa-aljabar", "nama": "Aljabar & soal cerita" },
+      { "id": "aa-deret", "nama": "Deret" },
+      { "id": "aa-analitik", "nama": "Penalaran analitik" },
+      { "id": "aa-geometri", "nama": "Geometri komputasi dasar" }
+    ]
+  },
+  {
+    "id": "al",
+    "nama": "Algoritmika",
+    "urutan": 4,
+    "subtopik": [
+      { "id": "al-dasar", "nama": "Variabel, ekspresi, masukan-keluaran" },
+      { "id": "al-kontrol", "nama": "Percabangan & perulangan" },
+      { "id": "al-array-string", "nama": "Array & string" },
+      { "id": "al-fungsi-rekursi", "nama": "Fungsi, prosedur & rekursi" },
+      { "id": "al-cari-urut", "nama": "Pencarian & pengurutan" },
+      { "id": "al-kompleksitas", "nama": "Analisis kompleksitas" },
+      { "id": "al-telusur", "nama": "Menelusuri kode" }
+    ]
+  },
+  {
+    "id": "pa",
+    "nama": "Paradigma Algoritma",
+    "urutan": 5,
+    "subtopik": [
+      { "id": "pa-brute-force", "nama": "Brute force / complete search" },
+      { "id": "pa-greedy", "nama": "Greedy" },
+      { "id": "pa-dp", "nama": "Dynamic programming" },
+      { "id": "pa-dnc", "nama": "Divide & conquer" }
+    ]
+  },
+  {
+    "id": "gr",
+    "nama": "Graf",
+    "urutan": 6,
+    "subtopik": [
+      { "id": "gr-dasar", "nama": "Representasi graf" },
+      { "id": "gr-traversal", "nama": "DFS & BFS" },
+      { "id": "gr-shortest", "nama": "Shortest path (Dijkstra)" },
+      { "id": "gr-mst", "nama": "Minimum spanning tree (Kruskal)" },
+      { "id": "gr-lain", "nama": "Pewarnaan graf & Euler" }
+    ]
+  },
+  {
+    "id": "sd",
+    "nama": "Struktur Data",
+    "urutan": 7,
+    "subtopik": [
+      { "id": "sd-dasar", "nama": "Stack, queue & struktur dasar" },
+      { "id": "sd-heap", "nama": "Heap & heap sort" },
+      { "id": "sd-dsu", "nama": "Disjoint set" }
+    ]
+  }
+]
