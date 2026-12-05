@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { AturanSkor, BahasaKode, Baca, Catatan, DataProgres, JadwalUlasan, Jawaban, ModeSesi, Opsi, PengaturanEfek, Sesi } from './types';
+import type { AturanSkor, BahasaKode, Baca, Catatan, DataProgres, JadwalUlasan, Jawaban, ModeSesi, Opsi, PengaturanEfek, PengaturanSinkron, Sesi } from './types';
 import { EFEK_BAWAAN, SKOR_BAWAAN } from './types';
 import { soalById, subtopikKeTopik, topik } from './content';
 import { hitungSkor } from './lib/skor';
@@ -7,6 +7,8 @@ import { perbaruiJadwal } from './lib/ulasan';
 import { akurasiPerSubtopik, akurasiPerTopik } from './lib/statistik';
 import { evaluasiEfektivitas, rekapMingguan, tanggalIso } from './lib/insight';
 import { bacaCadangan, namaFileCadangan, susunCadangan } from './lib/cadangan';
+import { gabungProgres, KUNCI_PENGATURAN_LOKAL, siapUnggah } from './lib/sinkron';
+import { ambilProgresJauh, simpanProgresJauh } from './supabase';
 
 class DbBelajar extends Dexie {
   sesi!: EntityTable<Sesi, 'id'>;
@@ -30,6 +32,7 @@ class DbBelajar extends Dexie {
 }
 
 export const db = new DbBelajar();
+const tabelProgres = [db.sesi, db.jawaban, db.ulasan, db.catatan, db.baca, db.pengaturan];
 
 // ===== Pengaturan =====
 
@@ -128,9 +131,32 @@ export async function ambilTerakhirEkspor(): Promise<number | undefined> {
   return typeof r?.nilai === 'number' ? r.nilai : undefined;
 }
 
+// ===== Catatan soal =====
+
+const AWAL_KUNCI_CATATAN_SOAL = 'soal:';
+
+export function kunciCatatanSoal(soalId: string): string {
+  return AWAL_KUNCI_CATATAN_SOAL + soalId;
+}
+
+export function ambilCatatanUntukSoal(soalId: string): Promise<Catatan | undefined> {
+  return db.catatan.get(kunciCatatanSoal(soalId));
+}
+
+export async function simpanCatatanSoal(soalId: string, isi: string): Promise<void> {
+  const kunci = kunciCatatanSoal(soalId);
+  if (!isi.trim()) await db.catatan.delete(kunci);
+  else await db.catatan.put({ kunci, isi, diubah: Date.now() });
+}
+
+export async function ambilCatatanSoal(): Promise<Catatan[]> {
+  const catatan = await db.catatan.where('kunci').startsWith(AWAL_KUNCI_CATATAN_SOAL).toArray();
+  return catatan.sort((a, b) => b.diubah - a.diubah).slice(0, 20);
+}
+
 // ===== Cadangan =====
 
-async function ambilDataProgres(): Promise<DataProgres> {
+export async function ambilDataProgres(): Promise<DataProgres> {
   return {
     sesi: await db.sesi.toArray(),
     jawaban: await db.jawaban.toArray(),
@@ -166,4 +192,63 @@ export async function imporProgres(json: string) {
     await db.baca.bulkAdd(d.baca);
     await db.pengaturan.bulkAdd(d.pengaturan);
   });
+}
+
+// ===== Sinkronisasi =====
+
+export async function gantiDataProgres(d: DataProgres) {
+  const pengaturanJauh = d.pengaturan.filter((p) => !KUNCI_PENGATURAN_LOKAL.includes(p.kunci));
+  await db.transaction('rw', tabelProgres, async () => {
+    await Promise.all([
+      db.sesi.clear(),
+      db.jawaban.clear(),
+      db.ulasan.clear(),
+      db.catatan.clear(),
+      db.baca.clear(),
+      db.pengaturan.filter((p) => !KUNCI_PENGATURAN_LOKAL.includes(p.kunci)).delete(),
+    ]);
+    await db.sesi.bulkAdd(d.sesi);
+    await db.jawaban.bulkAdd(d.jawaban);
+    await db.ulasan.bulkAdd(d.ulasan);
+    await db.catatan.bulkAdd(d.catatan);
+    await db.baca.bulkAdd(d.baca);
+    await db.pengaturan.bulkAdd(pengaturanJauh);
+  });
+}
+
+export async function ambilPengaturanSinkron(): Promise<PengaturanSinkron | undefined> {
+  const r = await db.pengaturan.get('sinkron');
+  return r?.nilai as PengaturanSinkron | undefined;
+}
+
+export async function simpanPengaturanSinkron(p: PengaturanSinkron) {
+  await db.pengaturan.put({ kunci: 'sinkron', nilai: p });
+}
+
+let sinkronBerjalan: Promise<{ sesi: number; jawaban: number }> | undefined;
+
+export async function sinkronkan(): Promise<{ sesi: number; jawaban: number }> {
+  return (sinkronBerjalan ??= jalankanSinkron().finally(() => { sinkronBerjalan = undefined; }));
+}
+
+async function jalankanSinkron() {
+  const p = await ambilPengaturanSinkron();
+  if (!p?.url || !p.kunciAnon || !p.kode) throw new Error('Isi dan simpan pengaturan sinkron terlebih dahulu.');
+
+  const jauh = await ambilProgresJauh(p);
+  const gabung = await db.transaction('rw', tabelProgres, async () => {
+    const lokal = await ambilDataProgres();
+    const hasil = jauh ? gabungProgres(lokal, jauh) : lokal;
+    await gantiDataProgres(hasil);
+    return hasil;
+  });
+
+  await simpanProgresJauh(p, siapUnggah(gabung));
+  await db.transaction('rw', db.pengaturan, async () => {
+    const kini = await ambilPengaturanSinkron();
+    if (kini?.url === p.url && kini.kunciAnon === p.kunciAnon && kini.kode === p.kode) {
+      await simpanPengaturanSinkron({ ...kini, terakhir: Date.now() });
+    }
+  });
+  return { sesi: gabung.sesi.length, jawaban: gabung.jawaban.length };
 }

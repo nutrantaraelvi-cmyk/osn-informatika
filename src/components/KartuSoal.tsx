@@ -1,6 +1,8 @@
 import { DAFTAR_OPSI, type Opsi, type Soal } from '../types';
 import { namaSubtopik, sumberById } from '../content';
 import { Teks } from './Teks';
+import { BlokKode } from './BlokKode';
+import { CatatanSoal } from './CatatanSoal';
 
 interface Props {
   soal: Soal;
@@ -38,11 +40,7 @@ export function KartuSoal({ soal, nomor, pilihan, onPilih, tampilkanJawaban, pet
           ))}
         </div>
       )}
-      {soal.kode && (
-        <pre className="overflow-x-auto rounded-lg bg-slate-900 p-3 text-sm text-slate-100">
-          <code>{soal.kode}</code>
-        </pre>
-      )}
+      {soal.kode && <BlokKode kode={soal.kode} />}
 
       <ol className="space-y-2">
         {DAFTAR_OPSI.map((o) => {
@@ -114,6 +112,7 @@ export function KartuSoal({ soal, nomor, pilihan, onPilih, tampilkanJawaban, pet
           )}
         </section>
       )}
+      {tampilkanJawaban && <CatatanSoal key={soal.id} soalId={soal.id} />}
     </article>
   );
 }

@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, createBrowserRouter, useLocation } from 'react-router-dom';
 import Dasbor from './pages/Dasbor';
-import Materi from './pages/Materi';
-import Latihan from './pages/Latihan';
-import Simulasi from './pages/Simulasi';
-import Ulasan from './pages/Ulasan';
-import Hasil from './pages/Hasil';
-import Sumber from './pages/Sumber';
-import Rencana from './pages/Rencana';
-import Pengaturan from './pages/Pengaturan';
+
+// Dasbor (halaman pembuka) dimuat langsung; halaman lain diunduh saat pertama dibuka.
+// Dasbor tidak memakai KaTeX, jadi KaTeX tidak perlu dijalankan saat aplikasi baru dibuka.
+const Materi = lazy(() => import('./pages/Materi'));
+const Latihan = lazy(() => import('./pages/Latihan'));
+const Simulasi = lazy(() => import('./pages/Simulasi'));
+const Ulasan = lazy(() => import('./pages/Ulasan'));
+const Hasil = lazy(() => import('./pages/Hasil'));
+const Sumber = lazy(() => import('./pages/Sumber'));
+const Rencana = lazy(() => import('./pages/Rencana'));
+const Pengaturan = lazy(() => import('./pages/Pengaturan'));
+const Cari = lazy(() => import('./pages/Cari'));
 import { useProgres } from './components/useProgres';
 import { bunyi, konfeti } from './efek';
 
@@ -20,6 +24,7 @@ const MENU = [
   ['/ulasan', '🔁', 'Ulasan'],
   ['/rencana', '📅', 'Rencana'],
   ['/sumber', '📄', 'Sumber PDF'],
+  ['/cari', '🔎', 'Cari'],
   ['/pengaturan', '⚙️', 'Pengaturan'],
 ] as const;
 
@@ -87,7 +92,9 @@ function Tata() {
         </div>
       )}
       <main key={lokasi.pathname} className="anim-muncul">
-        <Outlet />
+        <Suspense fallback={<p className="py-10 text-center text-sm text-slate-500" role="status">Memuat…</p>}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );
@@ -106,6 +113,7 @@ export const router = createBrowserRouter([
       { path: '/hasil/:sesiId', element: <Hasil /> },
       { path: '/rencana', element: <Rencana /> },
       { path: '/sumber', element: <Sumber /> },
+      { path: '/cari', element: <Cari /> },
       { path: '/pengaturan', element: <Pengaturan /> },
     ],
   },

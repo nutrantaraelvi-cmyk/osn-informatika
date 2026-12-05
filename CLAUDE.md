@@ -41,7 +41,7 @@ src/lib/            LOGIKA MURNI tanpa React/DOM; wajib punya uji
                     (insight.ts: insight hari/minggu/bulan, jadwal mingguan, evaluasi efektivitas;
                      cadangan.ts: format file cadangan versi 2)
 src/components/     Teks (Markdown + KaTeX), KartuSoal, Pengerjaan, BilahAkurasi
-src/pages/          Dasbor, Materi, Latihan, Simulasi, Ulasan, Rencana, Hasil, Sumber, Pengaturan
+src/pages/          Dasbor, Materi, Latihan, Simulasi, Ulasan, Rencana, Hasil, Sumber, Cari, Pengaturan
 scripts/            validasi-konten.ts
 tests/              lib.test.ts (node:assert, dijalankan dengan tsx)
 ```
@@ -130,7 +130,14 @@ Urutan belajar: `md` → `tb` → `aa` → `al` → `pa` → `gr` → `sd`, lalu
 - ✅ Tab C++/Pascal di contoh kode Materi (pilihan tersimpan di `pengaturan.bahasaKode`, bawaan C++ karena OSN-K sekarang memakai C++)
 - ✅ Cadangan versi 2 (`ringkasan` + `data`), pengingat mingguan di Dasbor, preset simulasi format OSN-K (40 soal, 150 menit)
 - ℹ️ Format OSN-K (osn.toki.id/silabus/kota): 30–50 soal ±150 menit; bagian Abstraksi (Bebras), Pemecahan Masalah, Pemahaman Algoritma **C++**; PG/isian singkat/benar-salah. Aturan skor tidak dipublikasikan
-- ⏳ P1: pencarian, sinkronisasi Supabase, PWA offline
+- ✅ P1 pencarian: halaman Cari (`/cari?q=`) atas soal + materi, logika di `src/lib/pencarian.ts`; pembahasan ikut dicari tapi tidak pernah jadi cuplikan (anti-bocor jawaban)
+- ✅ P1 PWA offline: manifest dan ikon di `public/`. Build produksi menyusun `dist/sw.js` dari `scripts/sw.js` dan mengisi cache berversi dengan aset web, font, dan gambar soal. Service worker baru aktif setelah tab versi sebelumnya ditutup.
+- ✅ P1 sinkronisasi Supabase tanpa dependensi (REST `fetch` di `src/supabase.ts`), tanpa login: kode sinkron acak 26 karakter, tabel `progres` hanya bisa diakses lewat fungsi `ambil_progres`/`simpan_progres` (`supabase/skema.sql`). Penggabungan di `src/lib/sinkron.ts`: id sesi lokal tidak pernah berubah, ulasan dihitung ulang dari jawaban, pengaturan `sinkron`/`terakhirEkspor` tidak diunggah. Sinkron otomatis sekali saat aplikasi dibuka; manual di Pengaturan. Setup di README
+- ✅ P1 tabel kebenaran interaktif di Materi → Logika & ekuivalensi (`src/lib/boolean.ts`, `src/components/TabelKebenaran.tsx`): menerima simbol keyboard, kata Pascal (`and/or/not/xor`), dan LaTeX dari soal (`\land`, `\neg`, `\equiv`, `\text{…}`, konstanta T/F). `A ≡ B` mengecek ekuivalensi + contoh pembeda
+- ✅ P1 catatan pribadi per soal (`src/components/CatatanSoal.tsx`): muncul setelah jawaban ditampilkan (tidak saat simulasi berjalan), simpan otomatis, daftar "Catatanmu" di Ulasan
+- ✅ P1 kode berwarna + nomor baris (P0) tanpa dependensi: tokenizer C++/Pascal di `src/lib/warnaKode.ts`, tampilan `src/components/BlokKode.tsx` (dipakai di Materi dan soal telusur-kode; nomor baris tidak ikut tersalin). Semua P1 di tabel PRD selesai; impor paket terpenuhi lewat `content/*.json` + `npm run validasi`
+- ✅ Performa muat: semua halaman kecuali Dasbor di-lazy-load (`App.tsx`), jadi KaTeX baru dimuat saat Materi/soal dibuka; `vite.config.ts` memecah chunk `vendor-react`, `vendor-katex`, `vendor-dexie`, `konten` (hash tetap saat kode aplikasi berubah). Font KaTeX `.ttf`/`.woff` tidak di-precache (cukup `.woff2`)
+- ℹ️ Kolom isi di `Pengerjaan` memakai `minmax(0,1fr)` agar baris kode panjang digulir di dalam blok kode, bukan melebarkan halaman di HP
 
 ## 9. Cara menjawab
 

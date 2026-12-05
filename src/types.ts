@@ -216,3 +216,65 @@ export interface RekapMinggu {
   hariAktif: number;
   menit: number;
 }
+
+// ===== Pencarian (dihitung di memori, tidak disimpan) =====
+
+export type JenisDokumen = 'soal' | 'materi';
+
+export interface BidangCari {
+  teks: string; // teks polos (tanpa simbol Markdown/LaTeX)
+  bobot: number; // makin besar makin penting, mis. judul > isi
+  metadata?: boolean; // true = ikut dicari, tapi tidak dipakai sebagai cuplikan
+}
+
+export interface DokumenCari {
+  jenis: JenisDokumen;
+  id: string;
+  bidang: BidangCari[];
+}
+
+export interface HasilCari {
+  jenis: JenisDokumen;
+  id: string;
+  skor: number;
+  cuplikan: string;
+}
+
+// ===== Pewarnaan kode (dihitung di memori) =====
+
+export type JenisToken = 'kata-kunci' | 'tipe' | 'angka' | 'string' | 'komentar' | 'praprosesor' | 'fungsi' | 'teks';
+
+export interface PotonganKode {
+  teks: string;
+  jenis: JenisToken;
+}
+
+// ===== Tabel kebenaran (dihitung di memori) =====
+
+// 'ekuivalen' (≡) dihitung sama dengan ↔, tetapi ikatannya paling lemah: A ≡ B membandingkan dua ruas utuh.
+export type OperatorBiner = 'dan' | 'atau' | 'xor' | 'implikasi' | 'biimplikasi' | 'ekuivalen';
+
+export type EkspresiBoolean =
+  | { jenis: 'konstanta'; nilai: boolean }
+  | { jenis: 'variabel'; nama: string }
+  | { jenis: 'negasi'; isi: EkspresiBoolean }
+  | { jenis: 'biner'; op: OperatorBiner; kiri: EkspresiBoolean; kanan: EkspresiBoolean };
+
+export type SifatEkspresi = 'tautologi' | 'kontradiksi' | 'kontingensi';
+
+export interface TabelKebenaran {
+  variabel: string[]; // urut abjad
+  baris: { nilai: boolean[]; hasil: boolean }[]; // 2^n baris, mulai dari semua salah
+  jumlahBenar: number;
+  sifat: SifatEkspresi;
+}
+
+// ===== Sinkronisasi Supabase =====
+
+/** Disimpan di pengaturan perangkat (kunci 'sinkron'); tidak ikut diunggah. */
+export interface PengaturanSinkron {
+  url: string; // Project URL Supabase, mis. https://abcd.supabase.co
+  kunciAnon: string; // anon (public) key
+  kode: string; // kode rahasia yang sama di semua perangkat
+  terakhir?: number; // epoch ms sinkron terakhir yang berhasil
+}

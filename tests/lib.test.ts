@@ -11,7 +11,11 @@ import { validasiKonten } from '../src/lib/validasi';
 import { bintang, comboTerpanjang, daftarLencana, infoLevel, streakHari, totalXp } from '../src/lib/gamifikasi';
 import { awalPeriode, buatInsight, buatJadwal, evaluasiEfektivitas, hariDalamMinggu, rekapMingguan } from '../src/lib/insight';
 import { bacaCadangan, namaFileCadangan, perluCadangan, susunCadangan } from '../src/lib/cadangan';
-import { SKOR_BAWAAN, type Jawaban, type Soal, type Topik } from '../src/types';
+import { buatIndeks, cari, cuplikan, teksPolos, tokenKueri } from '../src/lib/pencarian';
+import { tebakBahasa, warnaiKode } from '../src/lib/warnaKode';
+import { buatTabel, cariPembeda, daftarVariabel, evaluasi, pecahEkuivalen, tulisEkspresi, uraiEkspresi } from '../src/lib/boolean';
+import { buatKodeSinkron, gabungProgres, hitungUlangUlasan, KUNCI_PENGATURAN_LOKAL, kodeSah, normalisasiUrl, siapUnggah } from '../src/lib/sinkron';
+import { SKOR_BAWAAN, type DataProgres, type Jawaban, type Sesi, type Soal, type Topik } from '../src/types';
 
 const akar = join(import.meta.dirname, '..', 'content');
 const soal: Soal[] = JSON.parse(readFileSync(join(akar, 'soal', 'paket-01.json'), 'utf8'));
@@ -222,6 +226,220 @@ uji('cadangan: pengingat mingguan', () => {
   assert.equal(perluCadangan(undefined, true, SABTU), true);
   assert.equal(perluCadangan(SABTU - 6 * HARI, true, SABTU), false);
   assert.equal(perluCadangan(SABTU - 7 * HARI, true, SABTU), true);
+});
+
+uji('pencarian: teks polos, token, AND, id persis teratas', () => {
+  assert.equal(teksPolos('Hitung $\\binom{5}{2}$ **cepat**'), 'Hitung binom 5 2 cepat');
+  assert.deepEqual(tokenKueri('  Graf  graf BFS '), ['graf', 'bfs']);
+  const m = { id: 'm-x', subtopikId: soal[0].subtopikId, sumberId: 'paket-01', judul: 'Prinsip Sarang Merpati', isi: 'Jika $n+1$ merpati masuk $n$ sarang…' };
+  const indeks = buatIndeks(soal, [m], topik);
+  assert.equal(indeks.length, soal.length + 1);
+  assert.deepEqual(cari(indeks, ''), []);
+  const h = cari(indeks, 'sarang merpati');
+  assert.equal(h[0].id, 'm-x');
+  assert.equal(h[0].jenis, 'materi');
+  assert.deepEqual(cari(indeks, 'merpati zzzqqq'), []); // semua token wajib ada
+  const id = soal[6].id;
+  assert.equal(cari(indeks, id.toUpperCase())[0].id, id);
+  assert.ok(cari(indeks, 'paket', 5).length <= 5);
+  // Kata yang hanya ada di pembahasan tetap ketemu, tapi cuplikannya dari teks soal.
+  const q = { ...soal[0], id: 'pX-01', teks: 'Soal pendek.', pembahasan: 'Jawabannya rahasiaxyz.' };
+  const hp = cari(buatIndeks([q], [], topik), 'rahasiaxyz');
+  assert.equal(hp[0].cuplikan, 'Soal pendek.');
+});
+
+uji('pencarian: nama topik, paket sumber, dan paket soal duplikat', () => {
+  const q = { ...soal[0], sumberId: 'paket-01', labelSumberLain: ['paket-13'] };
+  const lain = { ...q, id: 'p02-01', sumberId: 'paket-02', labelSumberLain: [], teks: 'Hitung 13 bilangan.' };
+  const m = { id: 'm-x', subtopikId: q.subtopikId, sumberId: 'paket-01', judul: 'Ringkasan', isi: 'Isi.' };
+  const indeks = buatIndeks([q, lain], [m], topik);
+  const nama = topik.find((t) => t.subtopik.some((s) => s.id === q.subtopikId))!.nama;
+  assert.equal(cari(indeks, nama).length, 3);
+  assert.equal(cari(indeks, 'paket-01').length, 2);
+  assert.equal(cari(indeks, 'Paket 1').length, 2);
+  assert.deepEqual(cari(indeks, 'paket-13').map((h) => h.id), [q.id]);
+  assert.deepEqual(cari(indeks, 'paket 13').map((h) => h.id), [q.id]);
+});
+
+uji('pencarian: cuplikan memusat ke kata yang dicari', () => {
+  const t = 'a'.repeat(300) + ' kata kunci ' + 'b'.repeat(300);
+  const c = cuplikan(t, ['kunci'], 60);
+  assert.ok(c.startsWith('…') && c.endsWith('…') && c.includes('kunci'));
+  assert.equal(cuplikan('pendek', ['x']), 'pendek');
+});
+
+const sesiUji = (id: number, mulai: number, selesai?: number): Sesi => ({
+  id, mode: 'latihan', soalIds: ['a', 'b'], mulai, selesai, aturanSkor: SKOR_BAWAAN,
+});
+const jwbUji = (id: number, sesiId: number, soalId: string, benar: boolean, waktu: number): Jawaban => ({
+  id, sesiId, soalId, pilihan: benar ? 'A' : 'B', benar, durasiDetik: 5, pakaiPetunjuk: false, ragu: false, waktu,
+});
+const kosongProgres = (): DataProgres => ({ sesi: [], jawaban: [], ulasan: [], catatan: [], baca: [], pengaturan: [] });
+
+uji('sinkron: id bentrok antar perangkat dinomori ulang, jawaban ikut sesinya', () => {
+  // Laptop dan HP sama-sama punya "sesi #1", tetapi isinya berbeda.
+  const laptop = { ...kosongProgres(), sesi: [sesiUji(1, 1000, 1100)], jawaban: [jwbUji(1, 1, 'a', false, 1050)] };
+  const hp = { ...kosongProgres(), sesi: [sesiUji(1, 2000, 2100)], jawaban: [jwbUji(1, 1, 'b', true, 2050)] };
+  const g = gabungProgres(laptop, hp);
+  assert.deepEqual(g.sesi.map((s) => [s.id, s.mulai]), [[1, 1000], [2, 2000]]);
+  assert.deepEqual(g.jawaban.map((j) => [j.id, j.sesiId, j.soalId]), [[1, 1, 'a'], [2, 2, 'b']]);
+  // Id sesi lokal tidak berubah walau sesi dari HP lebih lama: sesi yang sedang dikerjakan tetap aman.
+  const dariHp = gabungProgres(hp, laptop);
+  assert.deepEqual(dariHp.sesi.map((s) => [s.id, s.mulai]), [[1, 2000], [2, 1000]]);
+  assert.deepEqual(dariHp.jawaban.map((j) => [j.sesiId, j.soalId]), [[2, 'a'], [1, 'b']]);
+  const lompat = { ...kosongProgres(), sesi: [sesiUji(7, 5000)] };
+  assert.deepEqual(gabungProgres(lompat, laptop).sesi.map((s) => s.id), [7, 8]);
+  // Sinkron dua kali tidak menggandakan data (idempoten).
+  assert.deepEqual(gabungProgres(g, g), g);
+  assert.deepEqual(gabungProgres(g, laptop), g);
+});
+
+uji('sinkron: sesi sama → versi selesai menang; jawaban terakhir menang', () => {
+  const a = { ...kosongProgres(), sesi: [sesiUji(5, 1000)], jawaban: [jwbUji(9, 5, 'a', false, 1010)] };
+  const b = { ...kosongProgres(), sesi: [sesiUji(2, 1000, 1200)], jawaban: [jwbUji(3, 2, 'a', true, 1100)] };
+  const g = gabungProgres(a, b);
+  assert.equal(g.sesi.length, 1);
+  assert.equal(g.sesi[0].selesai, 1200);
+  assert.deepEqual(g.jawaban.map((j) => [j.sesiId, j.benar]), [[5, true]]); // id lokal (5) dipertahankan
+  // Jawaban yatim (sesinya tidak ada) dibuang.
+  assert.equal(gabungProgres({ ...kosongProgres(), jawaban: [jwbUji(1, 99, 'a', true, 1)] }, kosongProgres()).jawaban.length, 0);
+});
+
+uji('sinkron: ulasan dihitung ulang dari jawaban sesi selesai', () => {
+  const H = 864e5;
+  // Salah di laptop (hari 0), lalu benar 3x di HP → soal keluar dari antrean.
+  const laptop = { ...kosongProgres(), sesi: [sesiUji(1, 0, 10)], jawaban: [jwbUji(1, 1, 'a', false, 5)],
+    ulasan: [{ soalId: 'a', jatuhTempo: 10 + H, intervalHari: 1, benarBeruntun: 0 }] };
+  const hp = { ...kosongProgres(),
+    sesi: [sesiUji(1, H, H + 10), sesiUji(2, 4 * H, 4 * H + 10), sesiUji(3, 11 * H, 11 * H + 10)],
+    jawaban: [jwbUji(1, 1, 'a', true, H + 5), jwbUji(2, 2, 'a', true, 4 * H + 5), jwbUji(3, 3, 'a', true, 11 * H + 5)] };
+  assert.deepEqual(gabungProgres(laptop, hp).ulasan, []);
+  assert.deepEqual(gabungProgres(laptop, kosongProgres()).ulasan, laptop.ulasan);
+  // Sesi yang belum selesai tidak memengaruhi ulasan (sama seperti selesaikanSesi).
+  assert.deepEqual(hitungUlangUlasan([sesiUji(1, 0)], [jwbUji(1, 1, 'a', false, 5)]), []);
+});
+
+uji('sinkron: catatan terbaru, baca terawal, pengaturan lokal menang, siapUnggah', () => {
+  const a = { ...kosongProgres(),
+    catatan: [{ kunci: 'soal:x', isi: 'lama', diubah: 1 }], baca: [{ materiId: 'm', selesai: 50 }],
+    pengaturan: [{ kunci: 'bahasaKode', nilai: 'pascal' }, { kunci: 'sinkron', nilai: { kode: 'rahasia' } }] };
+  const b = { ...kosongProgres(),
+    catatan: [{ kunci: 'soal:x', isi: 'baru', diubah: 2 }], baca: [{ materiId: 'm', selesai: 10 }, { materiId: 'n', selesai: 7 }],
+    pengaturan: [{ kunci: 'bahasaKode', nilai: 'cpp' }, { kunci: 'efek', nilai: { suara: false, animasi: true } }] };
+  const g = gabungProgres(a, b);
+  assert.deepEqual(g.catatan.map((c) => c.isi), ['baru']);
+  assert.deepEqual(g.baca.map((x) => [x.materiId, x.selesai]), [['m', 10], ['n', 7]]);
+  assert.equal(g.pengaturan.find((p) => p.kunci === 'bahasaKode')?.nilai, 'pascal');
+  assert.deepEqual(siapUnggah(g).pengaturan.map((p) => p.kunci), ['bahasaKode', 'efek']);
+  assert.ok(KUNCI_PENGATURAN_LOKAL.includes('sinkron'));
+});
+
+uji('sinkron: kode acak 26 karakter, validasi kode & URL', () => {
+  const kode = buatKodeSinkron(new Uint8Array(16).map((_, i) => i * 37));
+  assert.equal(kode.length, 26);
+  assert.ok(kodeSah(kode));
+  assert.equal(buatKodeSinkron(new Uint8Array(16)), 'a'.repeat(26));
+  assert.notEqual(buatKodeSinkron(new Uint8Array(16).fill(255)), kode);
+  assert.throws(() => buatKodeSinkron(new Uint8Array(8)));
+  assert.equal(kodeSah('pendek'), false);
+  assert.equal(kodeSah('HURUF-BESAR-TIDAK-BOLEH-123'), false);
+  assert.equal(normalisasiUrl(' https://abc.supabase.co/// '), 'https://abc.supabase.co');
+});
+
+uji('boolean: notasi simbol, kata Pascal, dan LaTeX dari soal dibaca sama', () => {
+  const baku = 'p ∧ ¬q → r';
+  for (const t of ['p & !q -> r', 'p and not q => r', '$p \\land \\neg q \\to r$', "p.q' -> r", 'p && ~q → r']) {
+    assert.equal(tulisEkspresi(uraiEkspresi(t)), '(p ∧ ¬q) → r', t);
+  }
+  assert.deepEqual(daftarVariabel(uraiEkspresi(baku)), ['p', 'q', 'r']);
+  // Prioritas: ¬ > ∧ > ⊕ > ∨ > → > ↔ ; implikasi asosiatif kanan.
+  assert.equal(tulisEkspresi(uraiEkspresi('a | b & c')), 'a ∨ (b ∧ c)');
+  assert.equal(tulisEkspresi(uraiEkspresi('a xor b or c')), '(a ⊕ b) ∨ c');
+  assert.equal(tulisEkspresi(uraiEkspresi('p -> q -> r')), 'p → (q → r)');
+  assert.equal(tulisEkspresi(uraiEkspresi('p -> q <-> r')), '(p → q) ↔ r');
+  assert.equal(tulisEkspresi(uraiEkspresi("(a + b)'")), '¬(a ∨ b)');
+  assert.equal(evaluasi(uraiEkspresi('1 and not 0'), {}), true);
+  // Notasi materi: ≡ paling lemah, \text{...}, spasi LaTeX, konstanta T/F.
+  assert.equal(tulisEkspresi(uraiEkspresi('p \\to q \\equiv \\neg p \\lor q')), '(p → q) ≡ (¬p ∨ q)');
+  assert.equal(tulisEkspresi(uraiEkspresi('\\neg(\\text{pizza} \\land \\text{burger})')), '¬(pizza ∧ burger)');
+  assert.equal(tulisEkspresi(uraiEkspresi('a\\,\\land\\; b')), 'a ∧ b');
+  assert.equal(buatTabel(uraiEkspresi('p \\land T \\equiv p')).sifat, 'tautologi');
+  assert.equal(buatTabel(uraiEkspresi('p \\lor F \\equiv T')).sifat, 'kontingensi');
+  assert.deepEqual(daftarVariabel(uraiEkspresi('T or F or t')), ['t']);
+  const [kiri, kanan] = pecahEkuivalen(uraiEkspresi('p -> q == !p | q'))!;
+  assert.equal(tulisEkspresi(kiri) + ' | ' + tulisEkspresi(kanan), 'p → q | ¬p ∨ q');
+  assert.equal(pecahEkuivalen(uraiEkspresi('p <-> q')), null);
+});
+
+uji('boolean: pesan galat yang jelas', () => {
+  assert.throws(() => uraiEkspresi(''), /kosong/);
+  assert.throws(() => uraiEkspresi('(p and q'), /Kurung tutup/);
+  assert.throws(() => uraiEkspresi('p and q)'), /berlebih/);
+  assert.throws(() => uraiEkspresi('p q'), /Operator kurang/);
+  assert.throws(() => uraiEkspresi('p and'), /terpotong/);
+  assert.throws(() => uraiEkspresi('p # q'), /tidak dikenali/);
+  assert.throws(() => uraiEkspresi('\\foo p'), /\\foo/);
+  assert.throws(() => buatTabel(uraiEkspresi('a&b&c&d&e&f&g')), /Maksimal 6/);
+});
+
+uji('boolean: tabel, sifat, dan hukum-hukum logika', () => {
+  const t = buatTabel(uraiEkspresi('p -> q'));
+  assert.deepEqual(t.baris.map((b) => [...b.nilai, b.hasil].map(Number).join('')), ['001', '011', '100', '111']);
+  assert.equal(t.jumlahBenar, 3);
+  assert.equal(t.sifat, 'kontingensi');
+  assert.equal(buatTabel(uraiEkspresi('p or not p')).sifat, 'tautologi');
+  assert.equal(buatTabel(uraiEkspresi('p and not p')).sifat, 'kontradiksi');
+  const sama = (a: string, b: string) => cariPembeda(uraiEkspresi(a), uraiEkspresi(b)) === null;
+  assert.ok(sama('not (p and q)', 'not p or not q')); // De Morgan
+  assert.ok(sama('p -> q', 'not q -> not p')); // kontraposisi
+  assert.ok(sama('p -> q', '!p | q'));
+  assert.ok(sama('p xor q', '(p | q) & !(p & q)'));
+  assert.ok(sama('p <-> q', '(p -> q) & (q -> p)'));
+  assert.ok(!sama('p -> q', 'q -> p')); // konvers TIDAK ekuivalen
+  assert.deepEqual(cariPembeda(uraiEkspresi('p -> q'), uraiEkspresi('q -> p')), { p: false, q: true });
+  // Variabel yang hanya ada di satu sisi tetap ikut dibandingkan.
+  assert.ok(sama('p', 'p and (q or not q)'));
+});
+
+const gabungKode = (b: ReturnType<typeof warnaiKode>) => b.map((r) => r.map((t) => t.teks).join('')).join('\n');
+const jenisDari = (b: ReturnType<typeof warnaiKode>, teks: string) => b.flat().find((t) => t.teks === teks)?.jenis;
+
+uji('warna kode: Pascal (tak peka huruf, komentar blok multi-baris, string \'\')', () => {
+  const kode = "var i: Integer;\nBEGIN\n  { komentar\n  dua baris }\n  for i := 1 to 10 do\n    writeln('it''s', i mod 3);\nend.";
+  const b = warnaiKode(kode, 'pascal');
+  assert.equal(b.length, 7);
+  assert.equal(gabungKode(b), kode); // tidak ada karakter hilang
+  assert.equal(jenisDari(b, 'BEGIN'), 'kata-kunci');
+  assert.equal(jenisDari(b, 'Integer'), 'tipe');
+  assert.equal(jenisDari(b, 'mod'), 'kata-kunci');
+  assert.equal(jenisDari(b, 'writeln'), 'fungsi');
+  assert.equal(jenisDari(b, "'it''s'"), 'string');
+  assert.equal(jenisDari(b, '10'), 'angka');
+  assert.deepEqual(b[2].map((t) => t.jenis), ['teks', 'komentar']); // baris 3: indentasi + awal komentar
+  assert.deepEqual(b[3].map((t) => t.jenis), ['komentar']); // baris 4 tetap komentar
+});
+
+uji('warna kode: C++ (praprosesor, string, komentar, peka huruf)', () => {
+  const kode = '#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n\n  long long x = 1\'000LL; // ribuan\n  cout << "a\\"b" << max(x, 2.5e3);\n}\n';
+  const b = warnaiKode(kode, 'cpp');
+  assert.equal(b.length, 7); // '\n' penutup tidak jadi baris kosong
+  assert.equal(gabungKode(b) + '\n', kode);
+  assert.deepEqual(b[3], []); // baris kosong
+  assert.equal(jenisDari(b, '#include <bits/stdc++.h>'), 'praprosesor');
+  assert.equal(jenisDari(b, 'using'), 'kata-kunci');
+  assert.equal(jenisDari(b, 'main'), 'fungsi');
+  assert.equal(jenisDari(b, "1'000LL"), 'angka');
+  assert.equal(jenisDari(b, '// ribuan'), 'komentar');
+  assert.equal(jenisDari(b, '"a\\"b"'), 'string');
+  assert.equal(jenisDari(b, '2.5e3'), 'angka');
+  // C++ peka huruf: "Int" bukan tipe; token teks yang berurutan digabung.
+  assert.deepEqual(warnaiKode('Int x;', 'cpp'), [[{ teks: 'Int x;', jenis: 'teks' }]]);
+});
+
+uji('warna kode: tebak bahasa', () => {
+  assert.equal(tebakBahasa('x := x + 1;'), 'pascal');
+  assert.equal(tebakBahasa('begin\n  a\nend.'), 'pascal');
+  assert.equal(tebakBahasa('int x = 1;\nx += 2;'), 'cpp');
 });
 
 console.log(`\n${lulus} uji lulus`);

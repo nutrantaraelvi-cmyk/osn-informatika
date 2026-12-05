@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ambilAturanSkor, ambilBahasa, ambilEfek, eksporProgres, imporProgres, simpanAturanSkor, simpanBahasa, simpanEfek } from '../db';
-import { EFEK_BAWAAN, SKOR_BAWAAN, type AturanSkor, type BahasaKode, type PengaturanEfek } from '../types';
+import { useLiveQuery } from 'dexie-react-hooks';
+import {
+  ambilAturanSkor, ambilBahasa, ambilEfek, ambilPengaturanSinkron, eksporProgres, imporProgres,
+  simpanAturanSkor, simpanBahasa, simpanEfek, simpanPengaturanSinkron, sinkronkan,
+} from '../db';
+import { EFEK_BAWAAN, SKOR_BAWAAN, type AturanSkor, type BahasaKode, type PengaturanEfek, type PengaturanSinkron } from '../types';
 import { bunyi, konfeti, setEfek } from '../efek';
+import { buatKodeSinkron, kodeSah, normalisasiUrl } from '../lib/sinkron';
 
 export default function Pengaturan() {
   const [aturan, setAturan] = useState<AturanSkor>(SKOR_BAWAAN);
@@ -87,9 +92,13 @@ export default function Pengaturan() {
       </section>
 
       <section className="kartu space-y-3">
+        <Sinkronisasi />
+      </section>
+
+      <section className="kartu space-y-3">
         <h2 className="judul">Cadangan progres</h2>
         <p className="text-sm text-slate-500">
-          Progres tersimpan di browser ini saja. Unduh cadangan tiap minggu (Dasbor akan mengingatkan). File cadangan berisi bagian <code>ringkasan</code> (akurasi per topik, rekap per minggu, skor evaluasi) yang bisa dibaca langsung, dan bagian <code>data</code> untuk dipulihkan. Cadangan format lama tetap bisa dipulihkan.
+          Progres tersimpan di browser ini. Unduh cadangan tiap minggu (Dasbor akan mengingatkan). File cadangan berisi bagian <code>ringkasan</code> (akurasi per topik, rekap per minggu, skor evaluasi) yang bisa dibaca langsung, dan bagian <code>data</code> untuk dipulihkan. Cadangan format lama tetap bisa dipulihkan.
         </p>
         <div className="flex flex-wrap gap-2">
           <button className="tombol" onClick={unduh}>Unduh cadangan</button>
@@ -101,6 +110,125 @@ export default function Pengaturan() {
       </section>
       {pesan && <p className="text-sm">{pesan}</p>}
     </div>
+  );
+}
+
+const SINKRON_KOSONG: PengaturanSinkron = { url: '', kunciAnon: '', kode: '' };
+
+function urlProyekSah(teks: string): URL | undefined {
+  try {
+    const url = new URL(normalisasiUrl(teks));
+    if (url.protocol === 'https:' && url.pathname === '/' && !url.search && !url.hash && !url.username && !url.password) {
+      return url;
+    }
+  } catch {
+    // URL yang tidak bisa dibaca diperlakukan seperti URL proyek yang tidak sah.
+  }
+}
+
+function Sinkronisasi() {
+  const tersimpan = useLiveQuery(async () => (await ambilPengaturanSinkron()) ?? null, []);
+  const [draf, setDraf] = useState<PengaturanSinkron>();
+  const [sibuk, setSibuk] = useState<'simpan' | 'sinkron'>();
+  const [pesan, setPesan] = useState('');
+  const isian = draf ?? tersimpan ?? SINKRON_KOSONG;
+  const terakhir = tersimpan?.terakhir;
+
+  async function simpan() {
+    const kode = isian.kode.trim();
+    const kunciAnon = isian.kunciAnon.trim();
+    const alamat = urlProyekSah(isian.url);
+    if (!alamat) {
+      setPesan('Masukkan URL HTTPS proyek Supabase, tanpa jalur tambahan.');
+      return;
+    }
+    if (!kunciAnon) {
+      setPesan('Masukkan anon key proyek Supabase.');
+      return;
+    }
+    if (!kodeSah(kode)) {
+      setPesan('Kode sinkron minimal 20 karakter dan hanya boleh berisi huruf kecil, angka, atau tanda hubung.');
+      return;
+    }
+
+    const url = alamat.origin;
+    setSibuk('simpan');
+    try {
+      const lama = await ambilPengaturanSinkron();
+      const terakhir = lama?.url === url && lama.kunciAnon === kunciAnon && lama.kode === kode ? lama.terakhir : undefined;
+      await simpanPengaturanSinkron({ url, kunciAnon, kode, terakhir });
+      setDraf(undefined);
+      setPesan('Pengaturan sinkron disimpan.');
+    } catch (galat) {
+      setPesan(`Gagal menyimpan pengaturan. ${(galat as Error).message}`);
+    } finally {
+      setSibuk(undefined);
+    }
+  }
+
+  async function salinKode() {
+    try {
+      await navigator.clipboard.writeText(isian.kode.trim());
+      setPesan('Kode sinkron disalin.');
+    } catch {
+      setPesan('Kode gagal disalin. Pilih dan salin langsung dari kolom kode.');
+    }
+  }
+
+  async function mulaiSinkron() {
+    setSibuk('sinkron');
+    setPesan('Sedang menyinkronkan progres…');
+    try {
+      const { sesi, jawaban } = await sinkronkan();
+      setPesan(`Sinkronisasi selesai. ${sesi} sesi dan ${jawaban} jawaban tersinkron.`);
+    } catch (galat) {
+      setPesan(`Sinkronisasi gagal. ${(galat as Error).message}`);
+    } finally {
+      setSibuk(undefined);
+    }
+  }
+
+  return (
+    <>
+      <h2 className="judul">Sinkronisasi laptop ↔ HP</h2>
+      <p className="text-sm text-slate-600 dark:text-slate-400">
+        Pakai kode sinkron yang sama di semua perangkat. Siapa pun yang tahu kode ini bisa membaca progresmu.
+        Di perangkat kedua, masukkan URL, anon key, dan kode yang sama, lalu simpan dan sinkronkan.
+      </p>
+      <form noValidate onSubmit={(e) => { e.preventDefault(); void simpan(); }}>
+        <fieldset disabled={sibuk !== undefined || tersimpan === undefined} className="min-w-0 space-y-3">
+          <label className="block text-sm">
+            URL proyek Supabase
+            <input className="input" type="url" value={isian.url} onChange={(e) => setDraf({ ...isian, url: e.target.value })} />
+          </label>
+          <label className="block text-sm">
+            Anon key
+            <input className="input" type="password" autoComplete="off" value={isian.kunciAnon} onChange={(e) => setDraf({ ...isian, kunciAnon: e.target.value })} />
+          </label>
+          <label className="block text-sm">
+            Kode sinkron
+            <input className="input" autoComplete="off" autoCapitalize="none" spellCheck={false}
+              value={isian.kode} onChange={(e) => setDraf({ ...isian, kode: e.target.value })} />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="tombol-2" onClick={() => setDraf({ ...isian, kode: buatKodeSinkron(crypto.getRandomValues(new Uint8Array(16))) })}>
+              Buat kode baru
+            </button>
+            <button type="button" className="tombol-2" disabled={!isian.kode.trim()} onClick={salinKode}>Salin kode</button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" className="tombol">Simpan</button>
+            <button type="button" className="tombol-2" disabled={!!draf || !tersimpan?.url || !tersimpan.kunciAnon || !tersimpan.kode} onClick={mulaiSinkron}>
+              Sinkronkan sekarang
+            </button>
+          </div>
+        </fieldset>
+      </form>
+      <p className="text-sm text-slate-600 dark:text-slate-400">
+        {terakhir ? `Terakhir disinkronkan ${new Date(terakhir).toLocaleString('id-ID')}.` : 'Belum pernah disinkronkan.'}
+      </p>
+      <p role="status" className="break-words text-sm empty:hidden">{pesan}</p>
+    </>
   );
 }
 

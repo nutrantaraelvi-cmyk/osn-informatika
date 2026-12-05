@@ -1,9 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ambilBahasa, db, simpanBahasa } from '../db';
 import type { BahasaKode } from '../types';
 import { linkDrive, materi, soal, sumber, sumberById, topik } from '../content';
 import { Teks } from '../components/Teks';
+import { BlokKode } from '../components/BlokKode';
+import { TabelKebenaran } from '../components/TabelKebenaran';
 
 /** /materi            → peta 7 topik
  *  /materi/:topikId   → kartu materi per subtopik + PDF sumber dari Drive */
@@ -11,6 +14,11 @@ export default function Materi() {
   const { topikId } = useParams();
   const baca = useLiveQuery(() => db.baca.toArray(), []) ?? [];
   const sudahBaca = new Set(baca.map((b) => b.materiId));
+  const { hash } = useLocation();
+  // Dari halaman Cari: /materi/md#m-md-logika → gulir ke kartu itu.
+  useEffect(() => {
+    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' });
+  }, [hash, topikId]);
 
   if (!topikId) {
     return (
@@ -56,7 +64,7 @@ export default function Materi() {
             {kartu.map((m) => {
               const sb = sumberById.get(m.sumberId);
               return (
-                <article key={m.id} className="kartu space-y-3">
+                <article key={m.id} id={m.id} className="kartu scroll-mt-32 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-semibold">{m.judul}</h3>
                     <label className="flex items-center gap-1 text-xs text-slate-500">
@@ -80,6 +88,7 @@ export default function Materi() {
                 </article>
               );
             })}
+            {st.id === 'md-logika' && <TabelKebenaran />}
           </section>
         );
       })}
@@ -119,7 +128,7 @@ function KodeTab({ kode }: { kode: { pascal?: string; cpp?: string } }) {
           </button>
         ))}
       </div>
-      <pre className="overflow-x-auto rounded-b-lg rounded-tr-lg bg-slate-900 p-3 text-sm text-slate-100"><code>{kode[aktif]}</code></pre>
+      <BlokKode kode={kode[aktif]!} bahasa={aktif} className="rounded-b-lg rounded-tr-lg rounded-tl-none" />
     </div>
   );
 }

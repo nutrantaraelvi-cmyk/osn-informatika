@@ -129,7 +129,8 @@ export function Pengerjaan({ sesiId, soal, gaya, batasDetik }: Props) {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_220px]">
+      {/* minmax(0,1fr): kolom tidak ikut melebar oleh baris kode panjang; yang digulir hanya blok kode. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_220px]">
         <div className="space-y-4">
           <div ref={kartu} key={s.id} className="anim-muncul relative">
             {melayang && (
