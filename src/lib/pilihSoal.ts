@@ -43,3 +43,24 @@ export function pilihAdaptif(
   const sisa = kocok(kandidat.filter((s) => !sudah.has(s.id)), acak);
   return kocok([...dipilih, ...sisa.slice(0, jumlah - dipilih.length)], acak);
 }
+
+/** Soal yang boleh dipakai di Simulasi: soal dengan data cacat di PDF tidak ikut menentukan skor. */
+export function layakSimulasi(s: Soal): boolean {
+  return !s.dataCacat;
+}
+
+/** Nomor soal di paket tertentu: nomorAsli untuk paket asalnya, nomorSumberLain untuk paket lain. */
+export function nomorDiPaket(s: Soal, sumberId: string): number | undefined {
+  return s.sumberId === sumberId ? s.nomorAsli : s.nomorSumberLain?.[sumberId];
+}
+
+/**
+ * Simulasi "urutan asli" satu paket: termasuk soal yang disimpan di paket lain tetapi juga
+ * muncul di paket ini (labelSumberLain), diurutkan menurut nomornya di paket ini.
+ * Soal dengan data cacat dilewati.
+ */
+export function soalPaketAsli(soal: Soal[], sumberId: string): Soal[] {
+  return soal
+    .filter((s) => layakSimulasi(s) && nomorDiPaket(s, sumberId) !== undefined)
+    .sort((a, b) => nomorDiPaket(a, sumberId)! - nomorDiPaket(b, sumberId)!);
+}

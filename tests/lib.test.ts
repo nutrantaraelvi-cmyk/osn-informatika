@@ -6,7 +6,7 @@ import { hitungSkor } from '../src/lib/skor';
 import { buatAcak, kocok } from '../src/lib/acak';
 import { perbaruiJadwal, jatuhTempo } from '../src/lib/ulasan';
 import { akurasiPerSubtopik, akurasiPerTopik } from '../src/lib/statistik';
-import { pilihAdaptif, saring } from '../src/lib/pilihSoal';
+import { layakSimulasi, nomorDiPaket, pilihAdaptif, saring, soalPaketAsli } from '../src/lib/pilihSoal';
 import { validasiKonten } from '../src/lib/validasi';
 import { bintang, comboTerpanjang, daftarLencana, infoLevel, streakHari, totalXp } from '../src/lib/gamifikasi';
 import { awalPeriode, buatInsight, buatJadwal, evaluasiEfektivitas, hariDalamMinggu, rekapMingguan } from '../src/lib/insight';
@@ -96,6 +96,34 @@ uji('validasi: menangkap LaTeX rusak menjadi karakter kontrol', () => {
   const rusak = { ...soal[0], id: 'y', pembahasan: '$\text{KPK}$' }; // \t → TAB
   const g = validasiKonten([{ id: 'paket-01', driveFileId: 'a' } as never], topik, [rusak], []);
   assert.ok(g.some((x) => x.includes('karakter kontrol')));
+});
+
+uji('simulasi: urutan asli ikut soal dari paket lain, soal data cacat dilewati', () => {
+  const q = (id: string, sumberId: string, nomorAsli: number, lain?: Record<string, number>, dataCacat?: boolean): Soal => ({
+    ...soal[0], id, sumberId, nomorAsli, labelSumberLain: lain && Object.keys(lain), nomorSumberLain: lain, dataCacat,
+  });
+  const bank = [q('p13-02', 'paket-13', 2), q('p01-30', 'paket-01', 30, { 'paket-13': 1 }), q('p13-03', 'paket-13', 3, undefined, true)];
+  assert.deepEqual(soalPaketAsli(bank, 'paket-13').map((s) => s.id), ['p01-30', 'p13-02']);
+  assert.deepEqual(soalPaketAsli(bank, 'paket-01').map((s) => s.id), ['p01-30']);
+  assert.equal(nomorDiPaket(bank[1], 'paket-13'), 1);
+  assert.equal(nomorDiPaket(bank[1], 'paket-01'), 30);
+  assert.deepEqual(bank.filter(layakSimulasi).map((s) => s.id), ['p13-02', 'p01-30']);
+});
+
+uji('validasi: nomor paket lengkap, nomorSumberLain, perlu-cek & dataCacat', () => {
+  const sumber = [{ id: 'paket-01', driveFileId: 'a' }, { id: 'paket-13', driveFileId: 'b' }] as never[];
+  const a = { ...soal[0], id: 'a', nomorAsli: 1 };
+  const lompat = { ...soal[0], id: 'b', nomorAsli: 3 };
+  const g = validasiKonten(sumber, topik, [a, lompat], []);
+  assert.ok(g.some((x) => x.includes('paket-01') && x.includes('tidak ada 2')));
+  const ganda = validasiKonten(sumber, topik, [a, { ...a, id: 'c' }], []);
+  assert.ok(ganda.some((x) => x.includes('ganda 1')));
+  // labelSumberLain tanpa nomor → galat; dengan nomor → paket-13 dihitung bernomor 1.
+  const label = { ...a, labelSumberLain: ['paket-13'] };
+  assert.ok(validasiKonten(sumber, topik, [label], []).some((x) => x.includes('nomorSumberLain["paket-13"]')));
+  assert.deepEqual(validasiKonten(sumber, topik, [{ ...label, nomorSumberLain: { 'paket-13': 1 } }], []), []);
+  assert.ok(validasiKonten(sumber, topik, [{ ...a, statusKunci: 'perlu-cek' as const, catatan: undefined }], []).some((x) => x.includes('wajib disertai catatan')));
+  assert.ok(validasiKonten(sumber, topik, [{ ...a, statusKunci: 'resmi' as const, dataCacat: true }], []).some((x) => x.includes('dataCacat')));
 });
 
 uji('validasi: path gambar harus di gambar/ dan filenya ada', () => {

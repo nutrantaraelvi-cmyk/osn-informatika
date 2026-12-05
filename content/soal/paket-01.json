@@ -602,6 +602,7 @@
     "petunjuk": "Hitung bilangan yang tidak habis dibagi 2, 3, 5, lalu kurangi 1 dan bilangan prima.",
     "pembahasan": "Dengan inklusi–eksklusi: 1000 − 500 − 333 − 200 + 166 + 100 + 66 − 33 = 266 bilangan tidak habis dibagi 2, 3, 5. Kurangi angka 1 dan 168 − 3 = 165 bilangan prima selain 2, 3, 5: 266 − 1 − 165 = 100.",
     "catatan": "Soal yang sama muncul sebagai nomor 1 Paket 13. Pembahasannya menulis D (101) karena belum mengeluarkan 1. Jawaban C (100) mengikuti definisi soal dan pembahasan resmi Paket 1.",
+    "nomorSumberLain": { "paket-13": 1 },
     "labelSumberLain": [
       "paket-13"
     ],

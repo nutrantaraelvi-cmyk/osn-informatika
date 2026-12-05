@@ -60,6 +60,8 @@ export interface Soal {
   catatan?: string; // soal ambigu / data janggal
   statusKunci: StatusKunci;
   labelSumberLain?: string[]; // soal yang sama muncul di paket lain
+  nomorSumberLain?: Record<string, number>; // nomor soal di paket lain itu, mis. { "paket-13": 1 }
+  dataCacat?: boolean; // data di PDF tidak konsisten (tak ada jawaban sah): tidak dipakai di Simulasi
 }
 
 // ===== Progres (ditulis aplikasi, disimpan di IndexedDB) =====

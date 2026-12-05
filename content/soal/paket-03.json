@@ -83,7 +83,8 @@
     "petunjuk": "Jabarkan kedua perkalian, lalu kurangkan agar suku $AB$ hilang.",
     "pembahasan": "$(A - 2)(B - 2) = AB - 2(A + B) + 4 = 30$ dan $(A + 2)(B + 2) = AB + 2(A + B) + 4 = 58$.\n\nKurangkan: $4(A + B) = 28$, jadi $A + B = 7$. Tiga tahun lagi jumlahnya $7 + 3 + 3 = 13$.\n\nPengecoh 7 adalah jumlah umur **sekarang**, dan 10 hanya menambah 3 sekali.",
     "catatan": "Data soal tidak konsisten: dari A + B = 7 didapat AB = 40, padahal tidak ada bilangan real dengan jumlah 7 dan hasil kali 40. Jawaban yang dimaksud penyusun (lewat eliminasi) adalah 13. Dicek ulang: datanya memang tidak konsisten di PDF asli, sehingga tidak ada jawaban yang benar-benar sah.",
-    "statusKunci": "perlu-cek"
+    "statusKunci": "perlu-cek",
+    "dataCacat": true
   },
   {
     "id": "p03-07",
@@ -179,13 +180,13 @@
     "subtopikId": "md-himpunan",
     "tingkat": "mudah",
     "tipe": "pg",
-    "teks": "Dalam suatu kelas yang berisi 30 orang, terdapat 12 orang yang pintar dan 18 orang yang tampan. Mereka semua mengikuti suatu pelatihan yang dapat meningkatkan kepintaran dan ketampanan mereka. Setelah pelatihan, terdapat 16 orang yang pintar dan 20 orang yang tampan. Berapa banyak anak yang pintar dan tampan setelah selesai pelatihan?",
+    "teks": "Dalam suatu kelas yang berisi 30 orang, terdapat 12 orang yang pintar dan 18 orang yang tampan. Mereka semua mengikuti suatu pelatihan yang dapat meningkatkan kepintaran dan ketampanan mereka. Setelah pelatihan, terdapat 16 orang yang pintar dan 20 orang yang tampan, dan setiap siswa pintar atau tampan (atau keduanya). Berapa banyak anak yang pintar dan tampan setelah selesai pelatihan?",
     "opsi": { "A": "36", "B": "30", "C": "20", "D": "16", "E": "6" },
     "kunci": "E",
     "petunjuk": "Gunakan inklusi–eksklusi: $|P \\cap T| = |P| + |T| - |P \\cup T|$.",
     "pembahasan": "$|P \\cap T| = |P| + |T| - |P \\cup T| = 16 + 20 - 30 = 6$, dengan anggapan semua 30 siswa pintar atau tampan (atau keduanya).\n\nPengecoh 36: menjumlahkan tanpa mengurangi irisan.",
-    "catatan": "Soal tidak menyebutkan bahwa semua siswa pintar atau tampan setelah pelatihan. Tanpa anggapan itu, 6 hanyalah nilai minimum irisan (maksimumnya 16). Kunci mengikuti pembahasan resmi. Dicek ulang: jawaban bergantung pada anggapan yang tidak ditulis di soal.",
-    "statusKunci": "perlu-cek"
+    "catatan": "Di PDF asli kalimat \"setiap siswa pintar atau tampan\" tidak ditulis; tanpa anggapan itu, 6 hanyalah nilai minimum irisan (maksimumnya 16). Kalimat itu ditambahkan agar soal tidak ambigu, sesuai anggapan pembahasan resmi.",
+    "statusKunci": "resmi"
   },
   {
     "id": "p03-14",
@@ -341,7 +342,8 @@
     "petunjuk": "Berapa banyak jeda di antara 5 kali minum obat?",
     "pembahasan": "Obat pertama diminum langsung di jam ke-0. Di antara 5 kali minum ada 4 jeda, jadi waktunya $4 \\times 3 = 12$ jam (jam ke-0, 3, 6, 9, 12).\n\nPengecoh 15: menghitung 5 jeda (masalah \"tiang dan pagar\").",
     "statusKunci": "resmi",
-    "labelSumberLain": ["paket-10"]
+    "labelSumberLain": ["paket-10"],
+    "nomorSumberLain": { "paket-10": 19 }
   },
   {
     "id": "p03-25",

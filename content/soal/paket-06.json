@@ -83,7 +83,8 @@
     "petunjuk": "Hitung dua tabel sekaligus: poin terbaik ke setiap petak, dan banyak cara mencapai poin terbaik itu.",
     "pembahasan": "Pakai DP dengan dua nilai per petak: $best(r,c)$ = poin maksimum sampai petak itu, dan $g(r,c)$ = banyak cara mendapatkannya. Dari tiga petak asal di kolom sebelumnya, ambil yang $best$-nya terbesar, lalu jumlahkan $g$ dari semua asal yang menyamai nilai terbesar itu.\n\nPoin maksimum adalah $12 = 1 + 1 + 2 + 1 + 4 + 3$: wajib mengambil angka 2 di kolom 3, angka 4 di kolom 5, dan angka 3 di kolom 6.\n\nMenghitung caranya:\n\n- ke angka 2 di baris 1 kolom 3 ada 5 cara, dan dari sana hanya 1 lanjutan (baris 2 → angka 4 baris 3 → angka 3), jadi 5 cara\n- ke angka 2 di baris 3 kolom 3 ada 8 cara, dan dari sana ada 5 lanjutan ke angka 4 lalu ke angka 3, jadi 40 cara\n\nTotal hitungan DP (dicek dengan program) adalah $5 + 40 = 45$.",
     "catatan": "Kunci resmi adalah A (35), tetapi DP dan brute force pada tabel yang dibaca langsung dari PDF memberi 45, dan 45 tidak ada di opsi. Kunci A dipakai mengikuti pembahasan resmi. Anggap soal ini latihan cara menghitung DP banyak cara, bukan untuk menghafal angkanya.",
-    "statusKunci": "perlu-cek"
+    "statusKunci": "perlu-cek",
+    "dataCacat": true
   },
   {
     "id": "p06-07",

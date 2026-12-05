@@ -78,7 +78,7 @@ Kartu materi ditambahkan dengan cara yang sama di `content/materi/*.json`.
 
 | Bagian | Status |
 | --- | --- |
-| Soal semua paket yang ada (1–11, 13–15) | ✅ 418 soal: 350 `resmi`, 61 `terverifikasi-sendiri`, 7 `perlu-cek` (p03-06, p03-13, p05-12, p05-25, p06-06, p10-30, p11-14; alasan di `catatan`) |
+| Soal semua paket yang ada (1–11, 13–15) | ✅ 418 soal: 352 `resmi`, 62 `terverifikasi-sendiri`, 4 `perlu-cek` (p03-06 & p06-06 datanya cacat di PDF, tidak dipakai di Simulasi; p05-12 & p05-25 kuncinya beda dari pembahasan resmi; alasan di `catatan`) |
 | Soal menelusuri kode | ✅ 145 soal, kode berwarna + nomor baris |
 | Kartu materi | ✅ 48 kartu untuk 7 topik (topik Struktur Data belum punya soal di sumber mana pun) |
 | Latihan, simulasi, ulasan, dasbor, rencana | ✅ |

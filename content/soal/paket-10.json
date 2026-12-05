@@ -417,7 +417,7 @@
     "kunci": "C",
     "petunjuk": "Cari pola nilai `f(x)` untuk argumen ganjil dan genap, lalu periksa kapan `ans` bertambah.",
     "pembahasan": "Ganti pencacah di dalam `f` dengan variabel lokal, misalnya `j`, termasuk pada kondisi `j mod 2`. Fungsi lalu mengembalikan 0 ketika argumennya genap dan −1 ketika ganjil. Program utama menambah `ans` sekali untuk tiap argumen genap dari 1 sampai 2018, sehingga mencetak 1009.\n\nPDF mendeklarasikan `i` di luar fungsi dan memakainya untuk kedua perulangan. Saat `f(i)` menetapkan pencacahnya, fungsi juga menulis pencacah program utama. Karena itu penelusuran yang menganggap perulangan luar maju melalui semua bilangan dari 1 sampai 2018 memerlukan pencacah lokal.",
-    "catatan": "Kunci resmi C (1009) berlaku dengan asumsi perulangan di dalam f memiliki pencacah lokal. Kode PDF disalin dengan i yang sama di kedua perulangan. Dicek ulang dari render PDF: kedua perulangan memang memakai `i` global yang sama (di Free Pascal hal ini bahkan ditolak kompiler), jadi jawabannya bergantung tafsiran.",
-    "statusKunci": "perlu-cek"
+    "catatan": "Kunci resmi C (1009) berlaku dengan asumsi perulangan di dalam f memiliki pencacah lokal. Kode PDF disalin dengan i yang sama di kedua perulangan. Di PDF kedua perulangan memakai `i` global yang sama (di Free Pascal bahkan ditolak kompiler), jadi asumsi pencacah lokal ditulis di teks soal.",
+    "statusKunci": "resmi"
   }
 ]

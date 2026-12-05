@@ -77,11 +77,15 @@ Soal (`content/soal/paket-NN.json`):
   "pembahasan": "langkah demi langkah",
   "catatan": "opsional: soal ambigu / data janggal",
   "statusKunci": "resmi | terverifikasi-sendiri | perlu-cek",
-  "labelSumberLain": ["paket-13"]
+  "labelSumberLain": ["paket-13"],
+  "nomorSumberLain": { "paket-13": 1 },
+  "dataCacat": true
 }
 ```
 
 - `id` soal: `pNN-MM` (nomor paket dan nomor soal, dua digit).
+- `labelSumberLain` wajib disertai `nomorSumberLain` (nomor soal itu di paket lain), supaya Simulasi "urutan asli" lengkap. Validasi menolak paket yang nomornya ganda atau bolong.
+- `dataCacat: true` hanya untuk soal `perlu-cek` yang datanya di PDF tidak konsisten (tidak ada jawaban sah); soal itu tidak dipakai di Simulasi (acak maupun urutan asli), tetap ada di Latihan.
 - `sumberId` harus ada di `content/sumber.json`; `subtopikId` harus ada di `content/topik.json`.
 - Renderer `Teks` hanya mendukung paragraf, baris baru, daftar `- `, `**tebal**`, `` `kode` ``, dan `$LaTeX$`. Jangan memakai tabel, heading, atau `$$...$$` di konten.
 - Dalam JSON, backslash LaTeX harus ditulis ganda: `\\frac`, `\\binom`.
@@ -122,7 +126,7 @@ Urutan belajar: `md` → `tb` → `aa` → `al` → `pa` → `gr` → `sd`, lalu
 
 ## 8. Status saat ini
 
-- ✅ Semua soal dari semua paket yang ada (1–11, 13–15): 418 soal + kunci + pembahasan (Paket 10 no. 19 memakai entri p03-24, Paket 13 no. 1 memakai entri p01-30). Status: 350 `resmi`, 61 `terverifikasi-sendiri`, 7 `perlu-cek`: p03-06, p03-13, p05-12, p05-25, p06-06, p10-30, p11-14 (alasan di `catatan` masing-masing). Semua `perlu-cek` lain sudah dicek dua kali (render PDF + brute force, Des 2026)
+- ✅ Semua soal dari semua paket yang ada (1–11, 13–15): 418 soal + kunci + pembahasan (Paket 10 no. 19 memakai entri p03-24, Paket 13 no. 1 memakai entri p01-30). Status: 352 `resmi`, 62 `terverifikasi-sendiri`, 4 `perlu-cek` (alasan di `catatan`). Keputusan pengguna (5 Des 2026): p05-12 (12) & p05-25 (26) tetap memakai kunci web walau beda dari pembahasan resmi; p03-06 & p06-06 `dataCacat` (keluar dari Simulasi); p03-13, p10-30, p11-14 asumsinya ditulis di teks soal sehingga tidak ambigu lagi
 - ℹ️ Pembahasan resmi Paket N ada di akhir PDF Paket N+1 ("PEMBAHASAN PAKET N"), jadi kuncinya `resmi`. Pengecualian: Paket 11 tidak punya kunci resmi (Paket 12 tidak ada), jadi tiap pembahasannya diberi "Cek silang" (dua cara yang hasilnya sama); Paket 15 di **Paket 15 +PEMBAHASAN**
 - ✅ 48 kartu materi untuk 7 topik: md 12, tb 5, aa 4, al 14 (termasuk panduan Pascal ↔ C++ untuk OSN-K), pa 5, gr 5, sd 3. Topik `sd` belum punya soal di sumber mana pun
 - ✅ Gamifikasi UI (tanpa dependensi baru): XP, level, streak, combo, 12 lencana, bintang hasil (`src/lib/gamifikasi.ts`); konfeti & suara Web Audio (`src/efek.ts`, bisa dimatikan di Pengaturan, tersimpan di `pengaturan.efek`)

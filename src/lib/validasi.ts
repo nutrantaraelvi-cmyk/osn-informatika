@@ -46,12 +46,35 @@ export function validasiKonten(
     }
     for (const l of s.labelSumberLain ?? []) {
       if (!idSumber.has(l)) galat.push(`${p}: labelSumberLain "${l}" tidak dikenal`);
+      const n = s.nomorSumberLain?.[l];
+      if (!Number.isInteger(n) || n! < 1) galat.push(`${p}: nomorSumberLain["${l}"] wajib diisi (nomor soal di paket itu)`);
     }
+    for (const l of Object.keys(s.nomorSumberLain ?? {})) {
+      if (!s.labelSumberLain?.includes(l)) galat.push(`${p}: nomorSumberLain "${l}" tidak ada di labelSumberLain`);
+    }
+    if (s.statusKunci === 'perlu-cek' && !s.catatan?.trim()) galat.push(`${p}: status perlu-cek wajib disertai catatan`);
+    if (s.dataCacat && s.statusKunci !== 'perlu-cek') galat.push(`${p}: dataCacat hanya untuk soal berstatus perlu-cek`);
     const dolar = (s.teks + s.pembahasan + (s.petunjuk ?? '')).split('$').length - 1;
     if (dolar % 2 !== 0) galat.push(`${p}: jumlah tanda $ ganjil (LaTeX tidak tertutup)`);
     // \t, \r, \f, \b di JSON tanpa backslash ganda berubah jadi karakter kontrol (mis. "\text" → TAB + "ext")
     const semuaTeks = [s.teks, s.pembahasan, s.petunjuk, s.catatan, ...Object.values(s.opsi ?? {})].join('');
     if (/[\u0000-\u0009\u000B-\u001F]/.test(semuaTeks)) galat.push(`${p}: ada karakter kontrol (backslash LaTeX harus ditulis ganda)`);
+  }
+
+  // Setiap paket bersoal harus bernomor 1..N tanpa ganda dan tanpa lubang
+  // (soal dari paket lain dihitung lewat nomorSumberLain).
+  const nomorPerPaket = new Map<string, number[]>();
+  const catat = (paket: string, nomor: number) => nomorPerPaket.set(paket, [...(nomorPerPaket.get(paket) ?? []), nomor]);
+  for (const s of soal) {
+    catat(s.sumberId, s.nomorAsli);
+    for (const [paket, nomor] of Object.entries(s.nomorSumberLain ?? {})) catat(paket, nomor);
+  }
+  for (const [paket, daftar] of nomorPerPaket) {
+    const urut = [...daftar].sort((a, b) => a - b);
+    const ganda = urut.filter((n, i) => n === urut[i - 1]);
+    const lubang = Array.from({ length: urut[urut.length - 1] ?? 0 }, (_, i) => i + 1).filter((n) => !urut.includes(n));
+    if (ganda.length) galat.push(`${paket}: nomor soal ganda ${[...new Set(ganda)].join(', ')}`);
+    if (lubang.length) galat.push(`${paket}: nomor soal tidak ada ${lubang.join(', ')} (lupa nomorSumberLain?)`);
   }
 
   for (const m of materi) {

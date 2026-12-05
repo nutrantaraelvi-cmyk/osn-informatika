@@ -196,8 +196,8 @@
     "kunci": "B",
     "petunjuk": "Cari semua kemungkinan bagi tiap pernyataan secara terpisah. Apa yang pasti diketahui tentang anak Santo?",
     "pembahasan": "I benar karena Saiful dan Gunawan sudah punya pasangan. Ria dapat berpasangan dengan Markam ataupun Santo. II salah karena Santo sudah pasti ayah Hadi. Bahkan, Soleh bisa menjadi anak Markam, Gunawan, atau Saiful, bergantung pada pembagian anak Putra, Bobby, dan Soleh. III benar karena anak Dewi juga anak Saiful, sehingga bukan Hadi atau Bobby. Kedua kemungkinan, Soleh maupun Putra, dapat terjadi.",
-    "catatan": "Kata “kemungkinannya” di PDF dapat dibaca sebagai daftar lengkap atau sekadar salah satu nama yang mungkin. Jika II hanya menanyakan apakah salah satu nama yang disebut bisa menjadi ayah Soleh, Markam memungkinkan. Latihan ini menanyakan daftar lengkap, sehingga jawabannya B. Dicek ulang: jawabannya bergantung pada cara membaca kata \"kemungkinannya\".",
-    "statusKunci": "perlu-cek"
+    "catatan": "Kata “kemungkinannya” di PDF dapat dibaca sebagai daftar lengkap atau sekadar salah satu nama yang mungkin. Jika II hanya menanyakan apakah salah satu nama yang disebut bisa menjadi ayah Soleh, Markam memungkinkan. Latihan ini menanyakan daftar lengkap, sehingga jawabannya B. Tafsiran daftar lengkap ditulis di teks soal; diverifikasi dengan mendaftar semua pasangan yang memenuhi tiga petunjuk.",
+    "statusKunci": "terverifikasi-sendiri"
   },
   {
     "id": "p11-15",
