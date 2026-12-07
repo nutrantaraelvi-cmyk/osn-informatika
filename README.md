@@ -25,6 +25,14 @@ Hasil `dist/` bisa langsung di-deploy ke Vercel, Netlify, atau GitHub Pages. Unt
 
 Simpan kode dan file cadangan secara pribadi. Siapa pun yang tahu kode sinkron bisa membaca atau menimpa progres.
 
+Fungsi `simpan_progres` menolak data lebih dari 5 MB dan kode sinkron ke-4. Untuk mengganti kode, hapus baris lama di **Table Editor → progres** dulu.
+
+## Deploy (Vercel)
+
+1. Di [Vercel](https://vercel.com/new), pilih **Import** repo ini dari GitHub. Pengaturan build sudah ada di `vercel.json` (`npm run build` → `dist`), jadi tidak perlu diubah.
+2. Tidak ada environment variable: URL dan anon key Supabase diisi di halaman Pengaturan aplikasi.
+3. Setiap push ke `main` otomatis di-deploy ulang. Tab lama di HP memakai versi baru setelah semua tab aplikasi ditutup lalu dibuka lagi.
+
 ## Struktur
 
 ```
