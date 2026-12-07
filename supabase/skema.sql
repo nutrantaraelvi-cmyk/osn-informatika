@@ -38,6 +38,20 @@ begin
     raise exception 'Kode sinkron minimal 20 karakter.' using errcode = '22023';
   end if;
 
+  -- Batas anti-penyalahgunaan: kunci anon terlihat di aplikasi, jadi siapa pun
+  -- bisa memanggil fungsi ini. Batasi ukuran data dan jumlah kode sinkron
+  -- (aplikasi ini untuk satu orang) agar kuota database tidak bisa dibanjiri.
+  if p_data is null or pg_column_size(p_data) > 5 * 1024 * 1024 then
+    raise exception 'Data progres kosong atau lebih dari 5 MB.' using errcode = '22023';
+  end if;
+
+  -- Kunci transaksi agar dua kode baru yang datang bersamaan tidak lolos batas.
+  perform pg_advisory_xact_lock(hashtext('progres_batas_kode'));
+  if not exists (select 1 from public.progres where kode = p_kode)
+     and (select count(*) from public.progres) >= 3 then
+    raise exception 'Batas 3 kode sinkron tercapai. Hapus kode lama di Supabase dulu.' using errcode = '22023';
+  end if;
+
   insert into public.progres (kode, data)
   values (p_kode, p_data)
   on conflict (kode) do update
