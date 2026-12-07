@@ -117,7 +117,8 @@
     "kunci": "C",
     "petunjuk": "Apa arti kondisi di dalam `if`? Hitung tanpa menelusuri satu per satu, gunakan prinsip inklusi–eksklusi.",
     "pembahasan": "Program menghitung banyak bilangan dari 1 sampai 2018 yang habis dibagi 3 **atau** 5. Dengan inklusi–eksklusi:\n\n- habis dibagi 3: $\\lfloor 2018/3 \\rfloor = 672$\n- habis dibagi 5: $\\lfloor 2018/5 \\rfloor = 403$\n- habis dibagi 15: $\\lfloor 2018/15 \\rfloor = 134$\n\nHasilnya $672 + 403 - 134 = 941$, jawabannya **941**.\n\nPengecoh: A (134) hanya yang habis dibagi 15, B (403) hanya yang habis dibagi 5, dan D (1075) lupa mengurangi irisan.\n\nCatatan Pascal: kondisinya seharusnya ditulis `(i mod 3 = 0) or (i mod 5 = 0)`, karena `or` dihitung lebih dulu daripada `=`.",
-    "statusKunci": "resmi"
+    "statusKunci": "resmi",
+    "venn": {"himpunan":["Habis dibagi 3","Habis dibagi 5"],"daerah":{"A":538,"B":269,"AB":134,"luar":1077},"semesta":"1 sampai 2018","sorot":["A","B","AB"]}
   },
   {
     "id": "p07-09",

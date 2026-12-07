@@ -29,7 +29,7 @@ export function TabelKebenaran() {
 
   return (
     <section className="kartu space-y-3">
-      <h2 className="judul">🧮 Tabel kebenaran interaktif</h2>
+      <h2 className="judul">Tabel kebenaran interaktif</h2>
       <input
         className="input font-mono text-base"
         value={teks}

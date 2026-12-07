@@ -9,7 +9,13 @@
       "pascal": "{ adjacency matrix untuk graf tak berarah, node 1..N }\nvar adj: array[1..100, 1..100] of boolean;\n{ menambah edge a-b }\nadj[a, b] := true;\nadj[b, a] := true;",
       "cpp": "// adjacency list, node 1..N\nvector<int> adj[N + 1];\n// menambah edge tak berarah a-b\nadj[a].push_back(b);\nadj[b].push_back(a);\n// graf berbobot: vector<pair<int,int>> adj[N + 1]; adj[a].push_back({b, w});"
     },
-    "contohSoalId": "p05-03"
+    "contohSoalId": "p05-03",
+    "cekCepat": [
+      {
+        "tanya": "Graf tak berarah punya node dengan degree 3, 3, 2, 2, 2, 2. Berapa banyak edge-nya?",
+        "jawab": "**7.** Jumlah degree $= 14 = 2E$, karena setiap edge menyumbang 2 degree."
+      }
+    ]
   },
   {
     "id": "m-gr-traversal",
@@ -21,7 +27,13 @@
       "pascal": "{ BFS dari node s; jarak[v] = -1 artinya belum dikunjungi }\nfor v := 1 to n do jarak[v] := -1;\nkepala := 1; ekor := 1; antre[1] := s; jarak[s] := 0;\nwhile kepala <= ekor do begin\n  u := antre[kepala]; kepala := kepala + 1;\n  for v := 1 to n do\n    if adj[u, v] and (jarak[v] = -1) then begin\n      jarak[v] := jarak[u] + 1;\n      ekor := ekor + 1; antre[ekor] := v;\n    end;\nend;",
       "cpp": "vector<int> jarak(N + 1, -1);\nqueue<int> q;\nq.push(s); jarak[s] = 0;\nwhile (!q.empty()) {\n  int u = q.front(); q.pop();\n  for (int v : adj[u])\n    if (jarak[v] == -1) {\n      jarak[v] = jarak[u] + 1;\n      q.push(v);\n    }\n}"
     },
-    "contohSoalId": "p05-23"
+    "contohSoalId": "p05-23",
+    "cekCepat": [
+      {
+        "tanya": "Di grid 3 × 3 tanpa penghalang, berapa langkah minimum (atas/bawah/kiri/kanan) dari pojok kiri atas ke pojok kanan bawah?",
+        "jawab": "**4 langkah** (2 ke kanan dan 2 ke bawah). BFS menulis jarak 0, 1, 2, 3, 4 secara diagonal. Petak yang diinjak ada 5, tetapi langkahnya 4."
+      }
+    ]
   },
   {
     "id": "m-gr-dijkstra",
@@ -32,7 +44,13 @@
     "kode": {
       "cpp": "// dist[v] = jarak terpendek dari s; adj[u] berisi {v, w}\nvector<long long> dist(N + 1, LLONG_MAX);\npriority_queue<pair<long long,int>, vector<pair<long long,int>>, greater<>> pq;\ndist[s] = 0; pq.push({0, s});\nwhile (!pq.empty()) {\n  auto [d, u] = pq.top(); pq.pop();\n  if (d > dist[u]) continue;          // sudah ada jarak lebih baik\n  for (auto [v, w] : adj[u])\n    if (dist[u] + w < dist[v]) {\n      dist[v] = dist[u] + w;\n      pq.push({dist[v], v});\n    }\n}"
     },
-    "contohSoalId": "p05-06"
+    "contohSoalId": "p05-06",
+    "cekCepat": [
+      {
+        "tanya": "Edge tak berarah: A–B 4, A–C 1, C–B 2, B–D 1, C–D 5. Berapa jarak terpendek dari A ke D?",
+        "jawab": "**4**, lewat A→C→B→D ($1 + 2 + 1$). Jalur langsung A→B→D bernilai 5, dan A→C→D bernilai 6."
+      }
+    ]
   },
   {
     "id": "m-gr-mst",
@@ -43,7 +61,13 @@
     "kode": {
       "cpp": "// edges: {w, a, b}; par[] = disjoint set\nsort(edges.begin(), edges.end());\nlong long total = 0;\nfor (auto [w, a, b] : edges)\n  if (cari(a) != cari(b)) {   // belum terhubung\n    gabung(a, b);\n    total += w;\n  }"
     },
-    "contohSoalId": "p05-01"
+    "contohSoalId": "p05-01",
+    "cekCepat": [
+      {
+        "tanya": "Edge: A–B 1, B–C 2, A–C 3, C–D 4, B–D 5. Berapa total bobot MST?",
+        "jawab": "**7.** Kruskal mengambil 1 (A–B) dan 2 (B–C), melewati 3 (A–C membentuk cycle), lalu mengambil 4 (C–D). Sudah $V - 1 = 3$ edge."
+      }
+    ]
   },
   {
     "id": "m-gr-lain",
@@ -51,6 +75,12 @@
     "sumberId": "paket-05",
     "judul": "Pewarnaan graf, Euler, Hamilton & matching",
     "isi": "**Pewarnaan graf:** warnai node supaya dua node bertetangga berbeda warna, dengan warna sesedikit mungkin. Mencari minimum pastinya sulit (NP-complete). **Welsh-Powell** memberi batas atas: urutkan node dari degree terbesar, lalu beri setiap node warna bernomor terkecil yang belum dipakai tetangganya. Setelah itu cek apakah bisa lebih sedikit.\n\nBatas bawah: ada segitiga, berarti perlu ≥ 3 warna; cycle ganjil ≥ 3; tanpa cycle ganjil (bipartit) cukup 2. Peta yang dibelah garis lurus dari tepi ke tepi selalu cukup **2 warna**.\n\n**Euler** (lewati setiap **edge** tepat sekali):\n\n- **Cycle** Euler (kembali ke awal): semua degree **genap**\n- **Path** Euler: tepat **0 atau 2** node berdegree ganjil, dan keduanya menjadi titik awal dan akhir\n- Menambah edge minimum: untuk path $\\frac{k - 2}{2}$, untuk cycle $\\frac{k}{2}$, dengan $k$ = banyak node ganjil. Baca baik-baik apakah harus kembali ke awal!\n\n**Hamilton** (kunjungi setiap **node** tepat sekali): tidak ada rumus cepat, jadi coba-coba dengan sistematis. Pada graf lengkap $N$ node ada $N!$ urutan, atau $N!/2$ jika arah tidak dibedakan.\n\n**Matching & edge cover** (Paket 5 no. 14, 15, 29, 30): pasangkan node bertetangga tanpa berbagi node. Trik papan catur: setiap pasangan petak bersebelahan berisi satu petak gelap dan satu terang, jadi matching ≤ banyak warna yang lebih sedikit. Kertas 1 × 2 minimum = petak − matching maksimum.\n\n**Articulation point** = node yang jika dihapus memutus graf (p05-13).",
-    "contohSoalId": "p05-04"
+    "contohSoalId": "p05-04",
+    "cekCepat": [
+      {
+        "tanya": "Graf terhubung punya degree 2, 3, 3, 4, 2. Apakah ada path Euler? Jika ada, dari mana harus mulai?",
+        "jawab": "**Ada.** Tepat 2 node berdegree ganjil (dua node berdegree 3), jadi path harus dimulai di salah satunya dan berakhir di yang lain. Cycle Euler tidak ada."
+      }
+    ]
   }
 ]

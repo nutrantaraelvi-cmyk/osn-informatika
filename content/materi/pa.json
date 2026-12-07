@@ -9,7 +9,13 @@
       "pascal": "function solve(i, sum: longint): boolean;\nbegin\n  if sum > K then begin solve := false; exit; end;  { pruning }\n  if i > N then begin solve := (sum = K); exit; end;\n  solve := solve(i + 1, sum + a[i]) or solve(i + 1, sum);\nend;",
       "cpp": "bool solve(int i, int sum) {\n  if (sum > K) return false;           // pruning\n  if (i > N) return sum == K;\n  return solve(i + 1, sum + a[i]) || solve(i + 1, sum);\n}"
     },
-    "contohSoalId": "p03-27"
+    "contohSoalId": "p03-27",
+    "cekCepat": [
+      {
+        "tanya": "Ada 10 barang, dan setiap barang dipilih atau tidak. Berapa banyak kemungkinan? Masih aman dicoba semua?",
+        "jawab": "$2^{10} = 1024$ kemungkinan, jadi **aman** dicoba semua. Batas amannya kira-kira $N \\le 20$ sampai $25$."
+      }
+    ]
   },
   {
     "id": "m-pa-greedy",
@@ -21,7 +27,13 @@
       "pascal": "{ a[i].mulai, a[i].selesai; sudah diurutkan menurut selesai }\nterpilih := 0; batas := 1;\nfor i := 1 to N do\n  if a[i].mulai >= batas then begin\n    terpilih := terpilih + 1;\n    batas := a[i].selesai + 1;\n  end;",
       "cpp": "// a[i] = {mulai, selesai}, sudah diurutkan menurut selesai\nint terpilih = 0, batas = 1;\nfor (int i = 0; i < N; i++) {\n  if (a[i].mulai >= batas) {\n    terpilih++;\n    batas = a[i].selesai + 1;\n  }\n}"
     },
-    "contohSoalId": "p06-01"
+    "contohSoalId": "p06-01",
+    "cekCepat": [
+      {
+        "tanya": "Pecahan koin 1, 3, 4. Berapa koin yang dipakai greedy (ambil terbesar dulu) untuk membayar 6? Berapa yang optimal?",
+        "jawab": "Greedy: $4 + 1 + 1$ = **3 koin**. Optimal: $3 + 3$ = **2 koin**. Ini contoh tandingan, jadi greedy gagal untuk pecahan ini."
+      }
+    ]
   },
   {
     "id": "m-pa-dp-konsep",
@@ -33,7 +45,13 @@
       "pascal": "f[0] := 0;\nfor x := 1 to N do begin\n  f[x] := maxlongint;\n  for k := 1 to M do\n    if (a[k] <= x) and (f[x - a[k]] + 1 < f[x]) then\n      f[x] := f[x - a[k]] + 1;\nend;\nwriteln(f[N]);",
       "cpp": "f[0] = 0;\nfor (int x = 1; x <= N; x++) {\n  f[x] = 1000000000;\n  for (int k = 0; k < M; k++)\n    if (a[k] <= x && f[x - a[k]] + 1 < f[x])\n      f[x] = f[x - a[k]] + 1;\n}\nprintf(\"%d\\n\", f[N]);"
     },
-    "contohSoalId": "p06-11"
+    "contohSoalId": "p06-11",
+    "cekCepat": [
+      {
+        "tanya": "Ada berapa cara menaiki 5 anak tangga jika setiap langkah naik 1 atau 2 anak tangga?",
+        "jawab": "**8.** $f(n) = f(n-1) + f(n-2)$ (langkah terakhir 1 atau 2), dengan $f(1) = 1$ dan $f(2) = 2$, sehingga $f(3) = 3$, $f(4) = 5$, $f(5) = 8$."
+      }
+    ]
   },
   {
     "id": "m-pa-dp-studi-kasus",
@@ -45,7 +63,13 @@
       "pascal": "{ knapsack 0/1: dp[i, c] }\nfor i := 1 to N do\n  for c := 0 to G do begin\n    dp[i, c] := dp[i - 1, c];\n    if (c >= w[i]) and (dp[i - 1, c - w[i]] + v[i] > dp[i, c]) then\n      dp[i, c] := dp[i - 1, c - w[i]] + v[i];\n  end;\n{ jawaban: dp[N, G] }",
       "cpp": "// knapsack 0/1: dp[i][c], i = 0..N, c = 0..G\nfor (int i = 1; i <= N; i++)\n  for (int c = 0; c <= G; c++) {\n    dp[i][c] = dp[i - 1][c];\n    if (c >= w[i])\n      dp[i][c] = max(dp[i][c], dp[i - 1][c - w[i]] + v[i]);\n  }\n// jawaban: dp[N][G]"
     },
-    "contohSoalId": "p05-26"
+    "contohSoalId": "p05-26",
+    "cekCepat": [
+      {
+        "tanya": "Knapsack 0/1 dengan barang (harga, berat) = (5,1), (4,2), (7,3) dan kapasitas 4. Berapa harga maksimum?",
+        "jawab": "**12**, yaitu barang pertama dan ketiga (berat $1 + 3 = 4$). Pilihan lain: barang pertama dan kedua hanya 9."
+      }
+    ]
   },
   {
     "id": "m-pa-dnc",
@@ -56,6 +80,12 @@
     "kode": {
       "cpp": "void mergeSort(int l, int r) {          // urutkan arr[l..r]\n  if (l >= r) return;                    // conquer: 1 elemen sudah terurut\n  int m = (l + r) / 2;\n  mergeSort(l, m);                       // divide\n  mergeSort(m + 1, r);\n  int i = l, j = m + 1, k = l;           // combine: gabung dua bagian terurut\n  while (i <= m && j <= r) tmp[k++] = (arr[i] <= arr[j]) ? arr[i++] : arr[j++];\n  while (i <= m) tmp[k++] = arr[i++];\n  while (j <= r) tmp[k++] = arr[j++];\n  for (k = l; k <= r; k++) arr[k] = tmp[k];\n}"
     },
-    "contohSoalId": "p10-04"
+    "contohSoalId": "p10-04",
+    "cekCepat": [
+      {
+        "tanya": "Saat merge sort menggabungkan dua array terurut berukuran 5 dan 7, paling banyak berapa perbandingan yang terjadi?",
+        "jawab": "**11** $= 5 + 7 - 1$. Setiap perbandingan mengeluarkan satu elemen, dan elemen terakhir tidak perlu dibandingkan lagi."
+      }
+    ]
   }
 ]

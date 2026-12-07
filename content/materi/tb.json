@@ -9,7 +9,13 @@
       "pascal": "function prima(n: longint): boolean;\nvar i: longint;\nbegin\n  prima := n >= 2;\n  i := 2;\n  while i * i <= n do begin\n    if n mod i = 0 then begin prima := false; exit; end;\n    i := i + 1;\n  end;\nend;",
       "cpp": "bool prima(long long n) {\n  if (n < 2) return false;\n  for (long long i = 2; i * i <= n; i++)\n    if (n % i == 0) return false;\n  return true;\n}\n\n// Sieve: coret[x] = true jika x bukan prima\nvector<bool> coret(N + 1, false);\nfor (int i = 2; i * i <= N; i++)\n  if (!coret[i])\n    for (int j = i * i; j <= N; j += i) coret[j] = true;"
     },
-    "contohSoalId": "p02-01"
+    "contohSoalId": "p02-01",
+    "cekCepat": [
+      {
+        "tanya": "Untuk menguji apakah 97 prima, pembagi prima mana saja yang cukup dicoba?",
+        "jawab": "**2, 3, 5, 7.** Cukup sampai $\\sqrt{97} \\approx 9{,}8$. Tidak ada yang membagi 97, jadi 97 prima."
+      }
+    ]
   },
   {
     "id": "m-tb-fpb",
@@ -21,7 +27,13 @@
       "pascal": "function fpb(a, b: longint): longint;\nbegin\n  if b = 0 then fpb := a\n  else fpb := fpb(b, a mod b);\nend;",
       "cpp": "long long fpb(long long a, long long b) {\n  return b == 0 ? a : fpb(b, a % b);\n}\nlong long kpk(long long a, long long b) {\n  return a / fpb(a, b) * b;\n}"
     },
-    "contohSoalId": "p02-02"
+    "contohSoalId": "p02-02",
+    "cekCepat": [
+      {
+        "tanya": "Hitung FPB(84, 36) dengan algoritma Euclid, lalu KPK-nya.",
+        "jawab": "FPB(84, 36) → FPB(36, 12) → FPB(12, 0) = **12**. KPK $= \\frac{84 \\times 36}{12} = 252$."
+      }
+    ]
   },
   {
     "id": "m-tb-faktor",
@@ -29,7 +41,13 @@
     "sumberId": "paket-02",
     "judul": "Sigma, tau & phi dari faktorisasi prima",
     "isi": "Tulis $X = p_1^{a_1} \\cdot p_2^{a_2} \\cdots p_k^{a_k}$. Maka:\n\n- **Tau** (banyak faktor positif): $\\tau(X) = (a_1+1)(a_2+1)\\cdots(a_k+1)$\n- **Sigma** (jumlah faktor positif): $\\sigma(X) = \\prod \\dfrac{p_i^{a_i+1} - 1}{p_i - 1}$\n- **Phi** (banyak bilangan $1..X$ yang relatif prima dengan $X$): $\\varphi(X) = X \\prod \\left(1 - \\dfrac{1}{p_i}\\right)$\n\nContoh $X = 12 = 2^2 \\cdot 3$:\n\n- $\\tau = 3 \\cdot 2 = 6$ (faktornya 1, 2, 3, 4, 6, 12)\n- $\\sigma = \\frac{2^3-1}{1} \\cdot \\frac{3^2-1}{2} = 7 \\cdot 4 = 28$\n- $\\varphi = 12 \\cdot \\frac12 \\cdot \\frac23 = 4$ (yaitu 1, 5, 7, 11)\n\nPola yang sering keluar:\n\n- $\\tau(X)$ **ganjil** hanya jika $X$ kuadrat sempurna\n- Tepat **3 faktor** ⇔ $X = p^2$; tepat **4 faktor** ⇔ $X = p^3$ atau $X = p \\cdot q$\n- $\\varphi(p) = p - 1$ untuk $p$ prima\n\n**Rumus Legendre:** pangkat prima $p$ di dalam $n!$ adalah $\\lfloor n/p \\rfloor + \\lfloor n/p^2 \\rfloor + \\lfloor n/p^3 \\rfloor + \\cdots$. Hanya sah untuk $p$ **prima**. Untuk 12, hitung pangkat 2 dan 3 terpisah, lalu ambil yang membatasi (lihat p02-05). Banyak nol di ujung $n!$ = pangkat 5 di $n!$.",
-    "contohSoalId": "p02-03"
+    "contohSoalId": "p02-03",
+    "cekCepat": [
+      {
+        "tanya": "Berapa banyak faktor positif dari 72?",
+        "jawab": "**12.** $72 = 2^3 \\cdot 3^2$, jadi $\\tau = (3+1)(2+1) = 12$."
+      }
+    ]
   },
   {
     "id": "m-tb-modulo",
@@ -41,7 +59,13 @@
       "pascal": "{ a^b mod m dengan perpangkatan cepat }\nfunction pangkat(a, b, m: int64): int64;\nvar h: int64;\nbegin\n  h := 1; a := a mod m;\n  while b > 0 do begin\n    if b mod 2 = 1 then h := h * a mod m;\n    a := a * a mod m;\n    b := b div 2;\n  end;\n  pangkat := h;\nend;",
       "cpp": "// a^b mod m dalam O(log b)\nlong long pangkat(long long a, long long b, long long m) {\n  long long h = 1; a %= m;\n  while (b > 0) {\n    if (b % 2 == 1) h = h * a % m;\n    a = a * a % m;\n    b /= 2;\n  }\n  return h;\n}"
     },
-    "contohSoalId": "p02-12"
+    "contohSoalId": "p02-12",
+    "cekCepat": [
+      {
+        "tanya": "Berapa $2^{100} \\bmod 7$?",
+        "jawab": "**2.** $2^3 = 8 \\equiv 1 \\pmod 7$, dan $100 = 3 \\cdot 33 + 1$, jadi $2^{100} = (2^3)^{33} \\cdot 2 \\equiv 2$."
+      }
+    ]
   },
   {
     "id": "m-tb-lanjut",
@@ -53,6 +77,12 @@
       "pascal": "{ mengembalikan FPB, dan mengisi x, y dengan a*x + b*y = FPB }\nfunction extEuclid(a, b: int64; var x, y: int64): int64;\nvar x1, y1: int64;\nbegin\n  if b = 0 then begin x := 1; y := 0; extEuclid := a; end\n  else begin\n    extEuclid := extEuclid(b, a mod b, x1, y1);\n    x := y1;\n    y := x1 - (a div b) * y1;\n  end;\nend;",
       "cpp": "long long extEuclid(long long a, long long b, long long &x, long long &y) {\n  if (b == 0) { x = 1; y = 0; return a; }\n  long long x1, y1;\n  long long g = extEuclid(b, a % b, x1, y1);\n  x = y1;\n  y = x1 - (a / b) * y1;\n  return g;\n}"
     },
-    "contohSoalId": "p02-13"
+    "contohSoalId": "p02-13",
+    "cekCepat": [
+      {
+        "tanya": "Apakah $6x + 9y = 20$ punya solusi bilangan bulat?",
+        "jawab": "**Tidak.** FPB(6, 9) = 3, sedangkan 3 tidak membagi 20. Ruas kiri selalu kelipatan 3."
+      }
+    ]
   }
 ]

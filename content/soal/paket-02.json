@@ -420,6 +420,7 @@
     "kunci": "D",
     "petunjuk": "$13 = F_7$ dan $21 = F_8$. Lalu pakai inklusi–eksklusi.",
     "pembahasan": "Habis dibagi 13 $= F_7$ tepat ketika $7 \\mid n$. Habis dibagi 3 dan 7 berarti habis dibagi $21 = F_8$, tepat ketika $8 \\mid n$. Keduanya sekaligus: $56 \\mid n$.\n\nInklusi–eksklusi: $\\lfloor 2018/7 \\rfloor + \\lfloor 2018/8 \\rfloor - \\lfloor 2018/56 \\rfloor = 288 + 252 - 36 = 504$ (cocok dengan brute force).",
-    "statusKunci": "resmi"
+    "statusKunci": "resmi",
+    "venn": {"himpunan":["$7 \\mid n$ ($13 \\mid F_n$)","$8 \\mid n$ ($21 \\mid F_n$)"],"daerah":{"A":252,"B":216,"AB":36,"luar":1514},"semesta":"n = 1 sampai 2018","sorot":["A","B","AB"]}
   }
 ]

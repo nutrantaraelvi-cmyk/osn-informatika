@@ -1,27 +1,26 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ambilTerakhirEkspor, db } from '../db';
 import { perluCadangan } from '../lib/cadangan';
 import { soal, soalById, sumber, topik } from '../content';
 import { akurasiPerSubtopik, akurasiPerTopik } from '../lib/statistik';
 import { jatuhTempo } from '../lib/ulasan';
-import { BilahAkurasi } from '../components/BilahAkurasi';
 import { useProgres } from '../components/useProgres';
+import { usePenguasaan } from '../components/usePenguasaan';
+import { siapLatihan } from '../lib/penguasaan';
+import { namaSubtopik } from '../content';
 
 const KUTIPAN = [
-  'Medalis bukan yang paling jenius, tapi yang paling sering latihan. 💪',
-  'Salah hari ini = satu jebakan yang tidak akan menjebakmu lagi di hari H.',
-  'Kerjakan 10 soal saja dulu. Momentum datang setelah mulai. 🚀',
+  'Medalis bukan yang paling jenius, tapi yang paling sering latihan.',
+  'Salah hari ini berarti satu jebakan yang tidak akan menjebakmu lagi di hari H.',
+  'Kerjakan 10 soal saja dulu. Momentum datang setelah mulai.',
   'Brute force dulu, optimasi kemudian. Begitu juga belajar.',
-  'Setiap soal yang kamu bahas adalah XP untuk otakmu. 🧠',
-  'Konsisten mengalahkan intens. Jaga api streak-mu! 🔥',
+  'Konsisten mengalahkan intens.',
   'Soal sulit hanyalah soal mudah yang belum kamu pecah jadi bagian kecil.',
 ];
 
-const IKON_TOPIK: Record<string, string> = { md: '🧮', tb: '🔢', aa: '📐', al: '💻', pa: '🧠', gr: '🕸️', sd: '🗂️' };
-
-const urut = (i: number) => ({ '--i': i }) as CSSProperties;
+const TARGET_MINGGU = 60;
 
 function sapaan() {
   const j = new Date().getHours();
@@ -29,10 +28,10 @@ function sapaan() {
 }
 
 export default function Dasbor() {
-  const { jawaban, xp, level, streak, lencana } = useProgres();
+  const { jawaban, streak, lencana } = useProgres();
   const ulasan = useLiveQuery(() => db.ulasan.toArray(), []) ?? [];
   const sesi = useLiveQuery(() => db.sesi.orderBy('mulai').reverse().limit(5).toArray(), []) ?? [];
-  const [kutipan, setKutipan] = useState(() => Math.floor(Math.random() * KUTIPAN.length));
+  const [kutipan] = useState(() => Math.floor(Math.random() * KUTIPAN.length));
 
   // Akurasi = rata-rata 30 jawaban terakhir per subtopik (lihat metrik di PRD).
   const perSub = akurasiPerSubtopik(topik, soalById, jawaban, 30);
@@ -41,95 +40,108 @@ export default function Dasbor() {
   const minggu = Date.now() - 7 * 864e5;
   const soalMingguIni = jawaban.filter((j) => j.waktu >= minggu).length;
   const tempo = jatuhTempo(ulasan, Date.now()).length;
-  const persenLevel = Math.round((level.xpDiLevel / level.xpPerlu) * 100);
   const lencanaDapat = lencana.filter((l) => l.dapat).length;
   const terakhirEkspor = useLiveQuery(() => ambilTerakhirEkspor().then((t) => t ?? 0), [], -1);
   const ingatkanCadangan = terakhirEkspor !== -1 && perluCadangan(terakhirEkspor || undefined, jawaban.length > 0, Date.now());
+  const sisaTarget = Math.max(TARGET_MINGGU - soalMingguIni, 0);
+  const { peta, rekomendasi } = usePenguasaan();
 
   return (
-    <div className="berurutan space-y-6">
+    <div className="space-y-10">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-bold sm:text-3xl">{sapaan()}.</h1>
+        <p className="text-slate-500">{KUTIPAN[kutipan]}</p>
+      </header>
+
       {ingatkanCadangan && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950/40">
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm dark:border-amber-900 dark:bg-amber-950/30">
           <span>
-            💾 {terakhirEkspor ? `Cadangan terakhir ${new Date(terakhirEkspor).toLocaleDateString('id-ID')}` : 'Progres belum pernah dicadangkan'}. Progres hanya tersimpan di browser ini, jadi unduh cadangan mingguan.
+            {terakhirEkspor ? `Cadangan terakhir ${new Date(terakhirEkspor).toLocaleDateString('id-ID')}.` : 'Progres belum pernah dicadangkan.'} Progres hanya tersimpan di browser ini.
           </span>
-          <Link className="tombol-2" to="/pengaturan">Unduh cadangan</Link>
+          <Link className="tombol-2 py-1.5" to="/pengaturan">Unduh cadangan</Link>
         </div>
       )}
-      {/* Kartu sambutan */}
-      <section style={urut(0)} className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-white shadow-xl shadow-indigo-500/20">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-16 left-10 h-40 w-40 rounded-full bg-amber-300/20 blur-2xl" />
-        <div className="relative flex flex-wrap items-center gap-5">
-          <div className="anim-mengambang grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-white/15 text-5xl backdrop-blur">
-            {streak >= 7 ? '🦸' : streak >= 3 ? '😎' : jawaban.length ? '🤓' : '👋'}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm opacity-80">{sapaan()}, calon medalis!</p>
-            <p className="text-2xl font-bold">
-              Level {level.level} · {level.gelar}
-            </p>
-            <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/20">
-              <div className="anim-bilah h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-200" style={{ width: `${persenLevel}%` }} />
-            </div>
-            <p className="mt-1 text-xs opacity-80">
-              {level.xpDiLevel} / {level.xpPerlu} XP · total {xp} XP · {level.xpPerlu - level.xpDiLevel} XP lagi ke level {level.level + 1}
+
+      {/* Target mingguan sebagai lembar jawab + langkah berikutnya */}
+      <section className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+        <div className="kartu">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="judul">Target 7 hari terakhir</h2>
+            <p className="text-sm tabular-nums text-slate-500">
+              <span className="text-2xl font-bold text-slate-900 dark:text-white">{soalMingguIni}</span> / {TARGET_MINGGU} soal
             </p>
           </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setKutipan((k) => (k + 1) % KUTIPAN.length)}
-          className="relative mt-4 w-full rounded-xl bg-white/10 px-4 py-2 text-left text-sm transition hover:bg-white/20"
-          title="Klik untuk kutipan lain"
-        >
-          💬 {KUTIPAN[kutipan]}
-        </button>
-      </section>
-
-      {/* Statistik cepat */}
-      <section style={urut(1)} className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Cincin label="Target minggu ini" nilai={soalMingguIni} target={60} />
-        <Statistik ikon="🔥" label="Streak" nilai={`${streak} hari`} sorot={streak > 0} />
-        <Statistik ikon="🔁" label="Ulasan jatuh tempo" nilai={String(tempo)} sorot={tempo > 0} />
-        <Statistik ikon="📦" label="Bank soal" nilai={`${soal.length}`} sub={`dari ${sumber.length} PDF`} />
-      </section>
-
-      {/* Misi berikutnya */}
-      <section style={urut(2)} className="kartu space-y-3">
-        <h2 className="judul">🎯 Misi berikutnya</h2>
-        {terlemah ? (
-          <p>
-            Akurasi terendah ada di <strong>{terlemah.nama}</strong> ({Math.round((terlemah.akurasi ?? 0) * 100)}%). Taklukkan dengan latihan adaptif!
+          <LembarTarget terisi={soalMingguIni} />
+          <p className="mt-3 text-sm text-slate-500">
+            {sisaTarget === 0 ? 'Target minggu ini tercapai.' : `${sisaTarget} soal lagi untuk mencapai target.`}
           </p>
-        ) : (
-          <p>Belum ada jawaban. Mulai petualanganmu dari Matematika Diskrit (Paket 1). 🗺️</p>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <Link className="tombol anim-denyut" to="/latihan?adaptif=1">⚡ Latihan adaptif 10 soal</Link>
-          <Link className="tombol-2" to="/ulasan">🔁 Kerjakan ulasan{tempo > 0 && ` (${tempo})`}</Link>
-          <Link className="tombol-2" to="/rencana">📅 Jadwal & insight</Link>
+        </div>
+
+        <div className="kartu flex flex-col">
+          <h2 className="judul">Langkah berikutnya</h2>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            {rekomendasi ? (
+              <>
+                {rekomendasi.alasan === 'perlu-ulang' ? 'Akurasi terbaru turun di ' : rekomendasi.alasan === 'lanjutkan' ? 'Selesaikan belajar ' : 'Belajar dulu sebelum latihan: '}
+                <strong className="text-slate-900 dark:text-white">{namaSubtopik.get(rekomendasi.subtopikId)}</strong>
+                {rekomendasi.alasan === 'perlu-ulang' ? '. Ulangi materinya, lalu cek pemahaman lagi.' : '. Baca kartu, lihat contoh, lalu cek 3 soal.'}
+              </>
+            ) : terlemah ? (
+              <>Akurasi terendahmu ada di <strong className="text-slate-900 dark:text-white">{terlemah.nama}</strong> ({Math.round((terlemah.akurasi ?? 0) * 100)}%). Latihan adaptif mengambil 60% soal dari subtopik terlemah.</>
+            ) : (
+              <>Semua subtopik sudah dipahami. Lanjutkan dengan latihan adaptif.</>
+            )}
+          </p>
+          <div className="mt-auto flex flex-wrap gap-2 pt-4">
+            {rekomendasi ? (
+              <>
+                <Link className="tombol" to={`/belajar/${rekomendasi.subtopikId}`}>Belajar sekarang</Link>
+                <Link className="tombol-2" to="/latihan?adaptif=1">Latihan adaptif</Link>
+              </>
+            ) : (
+              <Link className="tombol" to="/latihan?adaptif=1">Latihan adaptif 10 soal</Link>
+            )}
+            <Link className="tombol-2" to="/ulasan">
+              Ulasan
+              {tempo > 0 && <span className="rounded-full bg-rose-600 px-1.5 text-xs font-semibold tabular-nums text-white">{tempo}</span>}
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Peta perjalanan topik */}
-      <section style={urut(3)} className="kartu space-y-3">
-        <h2 className="judul">🗺️ Peta perjalanan</h2>
-        <p className="text-sm text-slate-500">Taklukkan tiap topik sampai akurasi ≥ 80% untuk mendapat ⭐.</p>
-        <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      {/* Ringkasan angka */}
+      <section className="grid grid-cols-3 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+        <Angka label="Hari beruntun" nilai={streak} />
+        <Angka label="Ulasan jatuh tempo" nilai={tempo} sorot={tempo > 0} />
+        <Angka label="Soal di bank" nilai={soal.length} sub={`dari ${sumber.length} PDF`} />
+      </section>
+
+      {/* Urutan belajar per topik */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold">Urutan belajar</h2>
+          <p className="text-sm text-slate-500">Paham = lulus cek pemahaman · Tuntas = akurasi ≥ 80% dari minimal 10 jawaban</p>
+        </div>
+        <ol className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
           {perTopik.map((a, i) => {
             const p = a.akurasi == null ? null : Math.round(a.akurasi * 100);
             const tuntas = p != null && p >= 80 && a.dijawab >= 10;
+            const subs = topik[i].subtopik;
+            const paham = subs.filter((st) => { const x = peta.get(st.id); return x && siapLatihan(x.tahap); }).length;
             return (
               <li key={a.id}>
-                <Link
-                  to={`/latihan?topik=${a.id}`}
-                  className={`group flex h-full flex-col items-center rounded-2xl border p-3 text-center transition hover:-translate-y-1 hover:shadow-lg ${tuntas ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/40' : p != null ? 'border-indigo-300 dark:border-indigo-800' : 'border-dashed border-slate-300 dark:border-slate-700'}`}
-                >
-                  <span className="text-xs text-slate-400">#{i + 1}</span>
-                  <span className="text-3xl transition group-hover:scale-125">{IKON_TOPIK[a.id] ?? '📘'}</span>
-                  <span className="mt-1 text-xs font-medium leading-tight">{a.nama}</span>
-                  <span className="mt-1 text-xs text-slate-500">{tuntas ? '⭐ tuntas' : p == null ? 'belum dicoba' : `${p}%`}</span>
+                <Link to={`/latihan?topik=${a.id}`} className="grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition-colors hover:bg-slate-50 sm:grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1.2fr)_4.5rem] dark:hover:bg-slate-800/50">
+                  <span className={`bulatan h-7 w-7 text-xs font-semibold ${tuntas ? 'bulatan-isi' : ''}`}>{i + 1}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium">{a.nama}</span>
+                    <span className="block text-xs tabular-nums text-slate-500">{paham}/{subs.length} subtopik paham</span>
+                  </span>
+                  <span className="col-start-2 row-start-2 sm:col-start-3 sm:row-start-1">
+                    <BilahTarget persen={p} />
+                  </span>
+                  <span className="col-start-3 row-start-1 text-right text-sm tabular-nums text-slate-500 sm:col-start-4">
+                    {tuntas ? <strong className="text-emerald-600 dark:text-emerald-400">Tuntas</strong> : p == null ? 'Belum' : `${p}%`}
+                  </span>
                 </Link>
               </li>
             );
@@ -137,84 +149,85 @@ export default function Dasbor() {
         </ol>
       </section>
 
-      {/* Lencana */}
-      <section style={urut(4)} className="kartu space-y-3">
-        <div className="flex items-baseline justify-between">
-          <h2 className="judul">🏅 Lencana</h2>
-          <span className="text-sm text-slate-500">{lencanaDapat} / {lencana.length}</span>
-        </div>
-        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-          {lencana.map((l) => (
-            <li
-              key={l.id}
-              title={`${l.nama}: ${l.syarat}`}
-              className={`flex flex-col items-center rounded-2xl p-2 text-center transition hover:scale-105 ${l.dapat ? 'bg-gradient-to-b from-amber-100 to-orange-100 dark:from-amber-900/50 dark:to-orange-900/30' : 'bg-slate-100 dark:bg-slate-800'}`}
-            >
-              <span className={`text-3xl ${l.dapat ? '' : 'opacity-30 grayscale'}`}>{l.dapat ? l.ikon : '🔒'}</span>
-              <span className="mt-1 text-xs font-medium leading-tight">{l.nama}</span>
-              <span className="text-[10px] leading-tight text-slate-500">{l.syarat}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="grid gap-10 md:grid-cols-2 md:gap-6">
+        <section className="space-y-3">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-lg font-semibold">Lencana</h2>
+            <span className="text-sm tabular-nums text-slate-500">{lencanaDapat} dari {lencana.length}</span>
+          </div>
+          <ul className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            {lencana.map((l) => (
+              <li key={l.id} className="flex items-start gap-3 border-b border-slate-200 py-2.5 dark:border-slate-800">
+                <span className={`bulatan mt-0.5 h-4 w-4 ${l.dapat ? 'bulatan-isi' : 'border-slate-300 dark:border-slate-700'}`} />
+                <span className="min-w-0">
+                  <span className={`block text-sm font-medium ${l.dapat ? '' : 'text-slate-500'}`}>{l.nama}</span>
+                  <span className="block text-xs text-slate-500">{l.syarat}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section style={urut(5)} className="kartu space-y-3">
-        <h2 className="judul">📊 Akurasi per topik</h2>
-        <BilahAkurasi data={perTopik} />
-      </section>
-
-      <section style={urut(6)} className="kartu space-y-2">
-        <h2 className="judul">🕒 Sesi terakhir</h2>
-        {sesi.length === 0 && <p className="text-sm text-slate-500">Belum ada sesi.</p>}
-        <ul className="divide-y divide-slate-200 text-sm dark:divide-slate-800">
-          {sesi.map((s) => (
-            <li key={s.id} className="flex justify-between py-2">
-              <span>
-                {s.mode} · {s.soalIds.length} soal · {new Date(s.mulai).toLocaleString('id-ID')}
-              </span>
-              {s.selesai ? <Link className="text-indigo-600" to={`/hasil/${s.id}`}>skor {s.skor}</Link> : <span>belum selesai</span>}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
-  );
-}
-
-function Statistik({ ikon, label, nilai, sub, sorot }: { ikon: string; label: string; nilai: string; sub?: string; sorot?: boolean }) {
-  return (
-    <div className="kartu flex flex-col justify-center hover:shadow-md">
-      <p className="text-sm text-slate-500">
-        <span className={sorot && ikon === '🔥' ? 'anim-api' : ''}>{ikon}</span> {label}
-      </p>
-      <p className={`text-2xl font-bold ${sorot ? 'text-indigo-600 dark:text-indigo-400' : ''}`}>{nilai}</p>
-      {sub && <p className="text-xs text-slate-500">{sub}</p>}
-    </div>
-  );
-}
-
-/** Cincin progres SVG untuk target mingguan. */
-function Cincin({ label, nilai, target }: { label: string; nilai: number; target: number }) {
-  const r = 26;
-  const keliling = 2 * Math.PI * r;
-  const p = Math.min(nilai / target, 1);
-  return (
-    <div className="kartu flex items-center gap-3 hover:shadow-md">
-      <svg viewBox="0 0 64 64" className="h-16 w-16 shrink-0 -rotate-90">
-        <circle cx="32" cy="32" r={r} fill="none" strokeWidth="7" className="stroke-slate-200 dark:stroke-slate-800" />
-        <circle
-          cx="32" cy="32" r={r} fill="none" strokeWidth="7" strokeLinecap="round"
-          className={p >= 1 ? 'stroke-emerald-500' : 'stroke-indigo-500'}
-          strokeDasharray={keliling}
-          strokeDashoffset={keliling * (1 - p)}
-          style={{ transition: 'stroke-dashoffset 1s ease-out' }}
-        />
-      </svg>
-      <div>
-        <p className="text-sm text-slate-500">{label}</p>
-        <p className="text-xl font-bold">{nilai}<span className="text-sm font-normal text-slate-500"> / {target}</span></p>
-        {p >= 1 && <p className="text-xs text-emerald-600">Tercapai! 🎉</p>}
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Sesi terakhir</h2>
+          {sesi.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500 dark:border-slate-700">
+              Sesi latihan, ulasan, dan simulasi akan tercatat di sini.
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-200 text-sm dark:divide-slate-800">
+              {sesi.map((s) => (
+                <li key={s.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="min-w-0">
+                    <span className="block font-medium capitalize">{s.mode}, {s.soalIds.length} soal</span>
+                    <span className="block text-xs text-slate-500">{new Date(s.mulai).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                  </span>
+                  {s.selesai ? (
+                    <Link className="shrink-0 font-semibold tabular-nums text-indigo-600 hover:underline dark:text-indigo-400" to={`/hasil/${s.id}`}>Skor {s.skor}</Link>
+                  ) : (
+                    <span className="shrink-0 text-slate-400">Belum selesai</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
+    </div>
+  );
+}
+
+/** 60 bulatan lembar jawab; satu bulatan terisi untuk setiap soal yang dijawab minggu ini. */
+function LembarTarget({ terisi }: { terisi: number }) {
+  return (
+    <div role="img" aria-label={`${terisi} dari ${TARGET_MINGGU} soal`} className="mt-4 grid grid-cols-10 gap-x-1.5 gap-y-2 sm:gap-x-2.5">
+      {Array.from({ length: TARGET_MINGGU }, (_, i) => (
+        <span
+          key={i}
+          className={`bulatan aspect-square w-full max-w-6 justify-self-center ${i < terisi ? 'bulatan-isi' : 'border-slate-300 dark:border-slate-700'}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Bilah akurasi dengan garis target 80%. */
+function BilahTarget({ persen }: { persen: number | null }) {
+  const warna = persen == null ? '' : persen < 60 ? 'bg-rose-500' : persen < 80 ? 'bg-amber-500' : 'bg-emerald-500';
+  return (
+    <span className="relative block h-1.5 rounded-full bg-slate-200 dark:bg-slate-800">
+      {persen != null && <span className={`anim-bilah absolute inset-y-0 left-0 rounded-full ${warna}`} style={{ width: `${persen}%` }} />}
+      <span className="absolute -inset-y-1 left-[80%] w-px bg-slate-400 dark:bg-slate-500" title="Target 80%" />
+    </span>
+  );
+}
+
+function Angka({ label, nilai, sub, sorot }: { label: string; nilai: number; sub?: string; sorot?: boolean }) {
+  return (
+    <div className="px-3 py-4 sm:px-5">
+      <p className={`text-2xl font-bold tabular-nums ${sorot ? 'text-rose-600 dark:text-rose-400' : ''}`}>{nilai}</p>
+      <p className="text-xs text-slate-500 sm:text-sm">{label}</p>
+      {sub && <p className="hidden text-xs text-slate-400 sm:block">{sub}</p>}
     </div>
   );
 }

@@ -3,12 +3,14 @@ import type { AturanSkor, BahasaKode, Baca, Catatan, DataProgres, JadwalUlasan, 
 import { EFEK_BAWAAN, SKOR_BAWAAN } from './types';
 import { soalById, subtopikKeTopik, topik } from './content';
 import { hitungSkor } from './lib/skor';
+import { batasWaktuSesi } from './lib/waktuSesi';
 import { perbaruiJadwal } from './lib/ulasan';
 import { akurasiPerSubtopik, akurasiPerTopik } from './lib/statistik';
 import { evaluasiEfektivitas, rekapMingguan, tanggalIso } from './lib/insight';
 import { bacaCadangan, namaFileCadangan, susunCadangan } from './lib/cadangan';
 import { gabungProgres, KUNCI_PENGATURAN_LOKAL, siapUnggah } from './lib/sinkron';
 import { ambilProgresJauh, simpanProgresJauh } from './supabase';
+import { kunciRingkasan } from './lib/penguasaan';
 
 class DbBelajar extends Dexie {
   sesi!: EntityTable<Sesi, 'id'>;
@@ -61,6 +63,21 @@ export async function mulaiSesi(mode: ModeSesi, soalIds: string[], opsi: { sumbe
   return (await db.sesi.add({ mode, soalIds, mulai: Date.now(), aturanSkor, ...opsi })) as number;
 }
 
+export async function ambilSimulasiBelumSelesai() {
+  const sesi = await db.sesi.where('mode').equals('simulasi')
+    .filter((s) => s.selesai == null && s.soalIds.some((id) => soalById.has(id))).sortBy('mulai');
+  return sesi.at(-1) ?? null;
+}
+
+export function ambilSimulasi(sesiId: number) {
+  return db.transaction('r', db.sesi, db.jawaban, async () => {
+    const sesi = await db.sesi.get(sesiId);
+    if (sesi?.mode !== 'simulasi') return null;
+    const jawaban = await db.jawaban.where('sesiId').equals(sesiId).toArray();
+    return { sesi, jawaban };
+  });
+}
+
 export async function simpanJawaban(
   sesiId: number,
   soalId: string,
@@ -68,30 +85,36 @@ export async function simpanJawaban(
   info: { durasiDetik: number; pakaiPetunjuk: boolean; ragu: boolean },
 ) {
   const s = soalById.get(soalId);
-  if (!s) return;
+  if (!s) return false;
   const benar = pilihan === s.kunci;
   const sekarang = Date.now();
-  await db.transaction('rw', db.jawaban, async () => {
+  return db.transaction('rw', db.sesi, db.jawaban, async () => {
+    const sesi = await db.sesi.get(sesiId);
+    if (!sesi || sesi.selesai != null || !sesi.soalIds.includes(soalId)) return false;
+    const batas = batasWaktuSesi(sesi);
+    if (batas != null && sekarang >= batas) return false;
     // Satu jawaban per soal per sesi: timpa jika sudah ada (mode simulasi boleh ganti jawaban).
     const lama = await db.jawaban.where({ sesiId, soalId }).first();
     const data: Jawaban = { sesiId, soalId, pilihan, benar, waktu: sekarang, ...info };
     if (lama?.id) await db.jawaban.update(lama.id, data);
     else await db.jawaban.add(data);
+    return true;
   });
 }
 
 /** Tutup sesi: hitung skor dan perbarui antrean ulasan dari jawaban akhir. */
 export async function selesaikanSesi(sesiId: number) {
-  const sesi = await db.sesi.get(sesiId);
-  if (!sesi) return;
-  const jawaban = await db.jawaban.where('sesiId').equals(sesiId).toArray();
-  const pilihan = Object.fromEntries(jawaban.map((j) => [j.soalId, j.pilihan]));
-  const soal = sesi.soalIds.map((id) => soalById.get(id)).filter((s) => s !== undefined);
-  const rekap = hitungSkor(soal, pilihan, sesi.aturanSkor);
-  const sekarang = Date.now();
-
-  await db.transaction('rw', db.sesi, db.ulasan, async () => {
-    await db.sesi.update(sesiId, { selesai: sekarang, skor: rekap.skor });
+  return db.transaction('rw', db.sesi, db.jawaban, db.ulasan, async () => {
+    const sesi = await db.sesi.get(sesiId);
+    if (!sesi) return;
+    const jawaban = await db.jawaban.where('sesiId').equals(sesiId).toArray();
+    const pilihan = Object.fromEntries(jawaban.map((j) => [j.soalId, j.pilihan]));
+    const soal = sesi.soalIds.map((id) => soalById.get(id)).filter((s) => s !== undefined);
+    const rekap = hitungSkor(soal, pilihan, sesi.aturanSkor);
+    if (sesi.selesai != null) return rekap;
+    const sekarang = Date.now();
+    const selesai = Math.min(sekarang, batasWaktuSesi(sesi) ?? Infinity);
+    await db.sesi.update(sesiId, { selesai, skor: rekap.skor });
     for (const j of jawaban) {
       if (j.pilihan == null) continue;
       const lama = await db.ulasan.get(j.soalId);
@@ -99,8 +122,8 @@ export async function selesaikanSesi(sesiId: number) {
       if (baru) await db.ulasan.put(baru);
       else if (lama) await db.ulasan.delete(j.soalId);
     }
+    return rekap;
   });
-  return rekap;
 }
 
 // ===== Pengaturan lain (bahasa kode, tanggal OSN-K, terakhir ekspor) =====
@@ -152,6 +175,32 @@ export async function simpanCatatanSoal(soalId: string, isi: string): Promise<vo
 export async function ambilCatatanSoal(): Promise<Catatan[]> {
   const catatan = await db.catatan.where('kunci').startsWith(AWAL_KUNCI_CATATAN_SOAL).toArray();
   return catatan.sort((a, b) => b.diubah - a.diubah).slice(0, 20);
+}
+
+// ===== Belajar materi (kartu dibaca + ringkasan dengan kata-kata sendiri) =====
+
+export async function tandaiDibaca(materiIds: string[]) {
+  const sekarang = Date.now();
+  await db.transaction('rw', db.baca, async () => {
+    const sudah = new Set((await db.baca.bulkGet(materiIds)).filter((b) => b).map((b) => b!.materiId));
+    await db.baca.bulkPut(materiIds.filter((id) => !sudah.has(id)).map((materiId) => ({ materiId, selesai: sekarang })));
+  });
+}
+
+export function ambilRingkasan(subtopikId: string): Promise<Catatan | undefined> {
+  return db.catatan.get(kunciRingkasan(subtopikId));
+}
+
+export async function simpanRingkasan(subtopikId: string, isi: string): Promise<void> {
+  const kunci = kunciRingkasan(subtopikId);
+  if (!isi.trim()) await db.catatan.delete(kunci);
+  else await db.catatan.put({ kunci, isi, diubah: Date.now() });
+}
+
+/** Id subtopik yang sudah punya ringkasan. */
+export async function subtopikBerringkasan(): Promise<Set<string>> {
+  const c = await db.catatan.where('kunci').startsWith(kunciRingkasan('')).toArray();
+  return new Set(c.map((x) => x.kunci.slice(kunciRingkasan('').length)));
 }
 
 // ===== Cadangan =====

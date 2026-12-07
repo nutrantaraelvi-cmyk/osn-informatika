@@ -186,7 +186,8 @@
     "petunjuk": "Gunakan inklusi–eksklusi: $|P \\cap T| = |P| + |T| - |P \\cup T|$.",
     "pembahasan": "$|P \\cap T| = |P| + |T| - |P \\cup T| = 16 + 20 - 30 = 6$, dengan anggapan semua 30 siswa pintar atau tampan (atau keduanya).\n\nPengecoh 36: menjumlahkan tanpa mengurangi irisan.",
     "catatan": "Di PDF asli kalimat \"setiap siswa pintar atau tampan\" tidak ditulis; tanpa anggapan itu, 6 hanyalah nilai minimum irisan (maksimumnya 16). Kalimat itu ditambahkan agar soal tidak ambigu, sesuai anggapan pembahasan resmi.",
-    "statusKunci": "resmi"
+    "statusKunci": "resmi",
+    "venn": {"himpunan":["Pintar (16)","Tampan (20)"],"daerah":{"A":10,"B":14,"AB":6,"luar":0},"semesta":"30 siswa","sorot":["AB"]}
   },
   {
     "id": "p03-14",

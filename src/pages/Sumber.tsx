@@ -5,6 +5,7 @@ export default function Sumber() {
   const seri = [...new Set(sumber.map((s) => s.seri))];
   return (
     <div className="space-y-6">
+      <h1 className="text-2xl font-bold">Sumber PDF</h1>
       {seri.map((nama) => {
         const isi = sumber.filter((s) => s.seri === nama);
         return (

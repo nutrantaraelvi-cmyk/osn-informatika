@@ -1,27 +1,42 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DAFTAR_OPSI, type Opsi, type Soal } from '../types';
+import { DAFTAR_OPSI, type Jawaban, type Opsi, type Soal } from '../types';
 import { selesaikanSesi, simpanJawaban } from '../db';
 import { XP_BENAR, XP_USAHA } from '../lib/gamifikasi';
+import { sisaDetikSesi } from '../lib/waktuSesi';
 import { bunyi, konfeti } from '../efek';
 import { KartuSoal } from './KartuSoal';
+import { Ikon } from './Ikon';
 
 interface Props {
   sesiId: number;
   soal: Soal[];
   /** "langsung": pembahasan muncul setelah menjawab. "ujian": pembahasan di halaman Hasil. */
   gaya: 'langsung' | 'ujian';
-  batasDetik?: number;
+  berakhirPada?: number;
+  jawabanAwal?: Jawaban[];
 }
 
-export function Pengerjaan({ sesiId, soal, gaya, batasDetik }: Props) {
+export function Pengerjaan({ sesiId, soal, gaya, berakhirPada, jawabanAwal = [] }: Props) {
   const nav = useNavigate();
-  const [idx, setIdx] = useState(0);
-  const [pilihan, setPilihan] = useState<Record<string, Opsi | null>>({});
+  const [pilihan, setPilihan] = useState<Record<string, Opsi | null>>(() =>
+    Object.fromEntries(jawabanAwal.map((j) => [j.soalId, j.pilihan])),
+  );
+  const [idx, setIdx] = useState(() => {
+    const belum = soal.findIndex((q) => pilihan[q.id] == null);
+    return belum < 0 ? soal.length - 1 : belum;
+  });
   const [terkunci, setTerkunci] = useState<Record<string, boolean>>({});
-  const [ragu, setRagu] = useState<Record<string, boolean>>({});
-  const [petunjuk, setPetunjuk] = useState<Record<string, boolean>>({});
-  const [sisa, setSisa] = useState(batasDetik ?? 0);
+  const [ragu, setRagu] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(jawabanAwal.map((j) => [j.soalId, j.ragu])),
+  );
+  const [petunjuk, setPetunjuk] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(jawabanAwal.map((j) => [j.soalId, j.pakaiPetunjuk])),
+  );
+  const [sisa, setSisa] = useState(() => berakhirPada == null ? 0 : sisaDetikSesi(berakhirPada, Date.now()));
+  const [galat, setGalat] = useState('');
+  const sedangMenyimpan = useRef(false);
+  const sedangMenutup = useRef(false);
   const [combo, setCombo] = useState(0);
   const [xpSesi, setXpSesi] = useState(0);
   const [melayang, setMelayang] = useState<{ kunci: number; teks: string; benar: boolean } | null>(null);
@@ -30,20 +45,37 @@ export function Pengerjaan({ sesiId, soal, gaya, batasDetik }: Props) {
   const s = soal[idx];
   const langsung = gaya === 'langsung';
 
+  const selesai = useCallback(async () => {
+    if (sedangMenutup.current) return;
+    sedangMenutup.current = true;
+    setGalat('');
+    try {
+      await selesaikanSesi(sesiId);
+      nav(`/hasil/${sesiId}`, { replace: !langsung });
+    } catch {
+      sedangMenutup.current = false;
+      setGalat('Sesi belum berhasil ditutup. Pilih Akhiri sesi untuk mencoba lagi.');
+    }
+  }, [langsung, nav, sesiId]);
+
   useEffect(() => {
     mulaiSoal.current = Date.now();
   }, [idx]);
 
-  // Timer simulasi: selesai otomatis saat waktu habis.
+  // Hitung dari batas tetap agar timer tetap akurat saat tab dijeda atau dipulihkan.
   useEffect(() => {
-    if (!batasDetik) return;
-    const t = setInterval(() => setSisa((x) => x - 1), 1000);
-    return () => clearInterval(t);
-  }, [batasDetik]);
+    if (berakhirPada == null) return;
+    const perbarui = () => setSisa(sisaDetikSesi(berakhirPada, Date.now()));
+    const t = setInterval(perbarui, 250);
+    document.addEventListener('visibilitychange', perbarui);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', perbarui);
+    };
+  }, [berakhirPada]);
   useEffect(() => {
-    if (batasDetik && sisa <= 0) void selesai();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sisa]);
+    if (berakhirPada != null && sisa === 0) void selesai();
+  }, [berakhirPada, selesai, sisa]);
 
   function rayakan(benar: boolean) {
     const xp = benar ? (petunjuk[s.id] ? Math.round(XP_BENAR[s.tingkat] / 2) : XP_BENAR[s.tingkat]) : XP_USAHA;
@@ -64,25 +96,30 @@ export function Pengerjaan({ sesiId, soal, gaya, batasDetik }: Props) {
   }
 
   async function pilih(o: Opsi) {
-    if (langsung && terkunci[s.id]) return;
-    setPilihan((p) => ({ ...p, [s.id]: o }));
-    if (langsung) {
-      setTerkunci((t) => ({ ...t, [s.id]: true }));
-      rayakan(o === s.kunci);
-    } else bunyi('klik');
-    await simpanJawaban(sesiId, s.id, o, {
-      durasiDetik: Math.round((Date.now() - mulaiSoal.current) / 1000),
-      pakaiPetunjuk: !!petunjuk[s.id],
-      ragu: !!ragu[s.id],
-    });
-  }
-
-  const sudahSelesai = useRef(false);
-  async function selesai() {
-    if (sudahSelesai.current) return; // cegah dobel (timer + klik)
-    sudahSelesai.current = true;
-    await selesaikanSesi(sesiId);
-    nav(`/hasil/${sesiId}`);
+    if (sedangMenutup.current || sedangMenyimpan.current || (langsung && terkunci[s.id])) return;
+    sedangMenyimpan.current = true;
+    setGalat('');
+    try {
+      const tersimpan = await simpanJawaban(sesiId, s.id, o, {
+        durasiDetik: Math.round((Date.now() - mulaiSoal.current) / 1000),
+        pakaiPetunjuk: !!petunjuk[s.id],
+        ragu: !!ragu[s.id],
+      });
+      if (!tersimpan) {
+        if (berakhirPada != null && Date.now() >= berakhirPada) void selesai();
+        else setGalat('Sesi ini tidak dapat menerima jawaban. Buka kembali sesi untuk memeriksa statusnya.');
+        return;
+      }
+      setPilihan((p) => ({ ...p, [s.id]: o }));
+      if (langsung) {
+        setTerkunci((t) => ({ ...t, [s.id]: true }));
+        rayakan(o === s.kunci);
+      } else bunyi('klik');
+    } catch {
+      setGalat('Jawaban belum tersimpan. Pilih opsi sekali lagi.');
+    } finally {
+      sedangMenyimpan.current = false;
+    }
   }
 
   // Pintasan keyboard: 1–5 atau A–E memilih, ← → pindah soal.
@@ -109,25 +146,21 @@ export function Pengerjaan({ sesiId, soal, gaya, batasDetik }: Props) {
 
   return (
     <div className="space-y-4">
+      {galat && <p role="alert" className="text-sm text-rose-700 dark:text-rose-400">{galat}</p>}
       {/* Bilah progres + combo */}
-      <div className="flex items-center gap-3">
-        <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-          <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-amber-400 transition-all duration-500" style={{ width: `${persen}%` }} />
+      <div className="flex items-center gap-3 text-sm">
+        <span className="tabular-nums text-slate-500"><strong className="text-slate-900 dark:text-white">{terjawab}</strong> / {soal.length} dijawab</span>
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div className="h-full rounded-full bg-indigo-600 transition-all duration-500 dark:bg-indigo-400" style={{ width: `${persen}%` }} />
         </div>
-        <span className="text-sm tabular-nums text-slate-500">{terjawab}/{soal.length}</span>
-        {langsung && (
-          <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-sm font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-            ✨ {xpSesi} XP
+        {langsung && combo >= 2 && (
+          <span key={combo} className="anim-pop flex items-center gap-1 font-semibold tabular-nums text-orange-600 dark:text-orange-400">
+            <Ikon nama="api" className="h-4 w-4" />
+            {combo} beruntun
           </span>
         )}
+        {langsung && <span className="font-semibold tabular-nums text-indigo-600 dark:text-indigo-400">{xpSesi} XP</span>}
       </div>
-      {langsung && combo >= 2 && (
-        <div key={combo} className="anim-pop text-center">
-          <span className="inline-block rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-4 py-1 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-orange-500/30">
-            <span className="anim-api">🔥</span> COMBO ×{combo}
-          </span>
-        </div>
-      )}
 
       {/* minmax(0,1fr): kolom tidak ikut melebar oleh baris kode panjang; yang digulir hanya blok kode. */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_220px]">
@@ -136,7 +169,7 @@ export function Pengerjaan({ sesiId, soal, gaya, batasDetik }: Props) {
             {melayang && (
               <span
                 key={melayang.kunci}
-                className={`melayang-xp z-10 text-2xl font-black drop-shadow ${melayang.benar ? 'text-emerald-500' : 'text-slate-400'}`}
+                className={`melayang-xp z-10 text-xl font-extrabold tabular-nums ${melayang.benar ? 'text-emerald-600' : 'text-slate-400'}`}
               >
                 {melayang.teks}
               </span>
@@ -151,20 +184,27 @@ export function Pengerjaan({ sesiId, soal, gaya, batasDetik }: Props) {
               onPetunjuk={() => setPetunjuk((p) => ({ ...p, [s.id]: true }))}
             />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button className="tombol-2" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>
-              ← Sebelumnya
+          <div className="flex flex-wrap items-center gap-2">
+            <button className="tombol-2 px-3" aria-label="Soal sebelumnya" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>
+              <Ikon nama="panahKiri" className="h-4 w-4" />
             </button>
-            <button className="tombol-2" onClick={() => setRagu((r) => ({ ...r, [s.id]: !r[s.id] }))}>
-              {ragu[s.id] ? 'Batal ragu' : '🤔 Tandai ragu'}
+            <button
+              className={`tombol-2 ${ragu[s.id] ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200' : ''}`}
+              aria-pressed={!!ragu[s.id]}
+              onClick={() => setRagu((r) => ({ ...r, [s.id]: !r[s.id] }))}
+            >
+              <Ikon nama="ragu" className="h-4 w-4" />
+              {ragu[s.id] ? 'Ditandai ragu' : 'Tandai ragu'}
             </button>
             {idx < soal.length - 1 ? (
-              <button className={`tombol ${langsung && terkunci[s.id] ? 'anim-denyut' : ''}`} onClick={() => setIdx(idx + 1)}>
-                Berikutnya →
+              <button className="tombol ml-auto" onClick={() => setIdx(idx + 1)}>
+                Berikutnya
+                <Ikon nama="panahKanan" className="h-4 w-4" />
               </button>
             ) : (
-              <button className="tombol anim-denyut" onClick={selesai}>
-                🏁 Selesai & lihat hasil
+              <button className="tombol ml-auto" onClick={selesai}>
+                <Ikon nama="bendera" className="h-4 w-4" />
+                Selesai dan lihat hasil
               </button>
             )}
           </div>
@@ -173,31 +213,35 @@ export function Pengerjaan({ sesiId, soal, gaya, batasDetik }: Props) {
           </p>
         </div>
 
-        <aside className="space-y-3">
-          {batasDetik ? (
+        <aside className="space-y-4 lg:sticky lg:top-10 lg:self-start">
+          {berakhirPada != null ? (
             <div
-              className={`rounded-xl p-3 text-center text-2xl font-semibold tabular-nums ${sisa < 300 ? 'anim-denyut bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : 'bg-slate-100 dark:bg-slate-800'}`}
+              role="timer"
+              className={`rounded-xl border px-4 py-3 ${sisa < 300 ? 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'}`}
             >
-              ⏱️ {menit}:{detik}
+              <p className="text-xs text-slate-500">Sisa waktu</p>
+              <p className="text-3xl font-bold tabular-nums tracking-tight">{menit}:{detik}</p>
             </div>
           ) : null}
-          <div className="grid grid-cols-5 gap-1">
+          <div className="grid grid-cols-8 gap-1.5 sm:grid-cols-10 lg:grid-cols-5">
             {soal.map((q, i) => {
               const p = pilihan[q.id];
               const warna = ragu[q.id]
-                ? 'bg-amber-300 dark:bg-amber-700'
+                ? 'border-amber-500 bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-100'
                 : p && langsung && terkunci[q.id]
                   ? p === q.kunci
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-rose-500 text-white'
+                    ? 'border-emerald-600 bg-emerald-600 text-white'
+                    : 'border-rose-600 bg-rose-600 text-white'
                   : p
-                    ? 'bg-indigo-500 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700';
+                    ? 'bulatan-isi'
+                    : '';
               return (
                 <button
                   key={q.id}
                   onClick={() => setIdx(i)}
-                  className={`rounded-md py-1 text-sm transition hover:scale-110 ${warna} ${i === idx ? 'ring-2 ring-indigo-400 ring-offset-1 dark:ring-offset-slate-950' : ''}`}
+                  aria-label={`Soal ${i + 1}`}
+                  aria-current={i === idx ? 'step' : undefined}
+                  className={`bulatan aspect-square w-full text-xs font-semibold ${warna} ${i === idx ? 'ring-2 ring-indigo-500 ring-offset-2 ring-offset-slate-50 dark:ring-offset-slate-950' : ''}`}
                 >
                   {i + 1}
                 </button>

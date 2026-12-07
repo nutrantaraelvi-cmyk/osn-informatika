@@ -1,12 +1,14 @@
 import type {
   Evaluasi,
   FaseBelajar,
+  HariAktivitas,
   HariRencana,
   IndikatorEvaluasi,
   Insight,
   Jawaban,
   JenisPeriode,
   MingguRencana,
+  PesanInsight,
   RekapMinggu,
   RingkasanPeriode,
   Sesi,
@@ -87,6 +89,22 @@ export function ringkasPeriode(
 
 const persen = (x: number) => `${Math.round(x * 100)}%`;
 
+/** Soal dijawab & benar per hari dalam rentang [dari, sampai). */
+export function aktivitasHarian(jawaban: Jawaban[], dari: number, sampai: number, offsetMenit: number): HariAktivitas[] {
+  const n0 = nomorHari(dari, offsetMenit);
+  const n1 = nomorHari(sampai - 1, offsetMenit);
+  const hasil: HariAktivitas[] = [];
+  for (let n = n0; n <= n1; n++) hasil.push({ tanggal: awalHari(n, offsetMenit), dijawab: 0, benar: 0 });
+  for (const j of jawaban) {
+    if (j.pilihan == null || j.waktu < dari || j.waktu >= sampai) continue;
+    const h = hasil[nomorHari(j.waktu, offsetMenit) - n0];
+    if (!h) continue;
+    h.dijawab++;
+    if (j.benar) h.benar++;
+  }
+  return hasil;
+}
+
 /** Insight hari ini / minggu ini / bulan ini, dibandingkan dengan periode sebelumnya. */
 export function buatInsight(
   jenis: JenisPeriode,
@@ -102,42 +120,61 @@ export function buatInsight(
   const awalLalu = awalPeriodeLalu(jenis, awal, offsetMenit);
   const ini = ringkasPeriode(jawaban, soalById, subtopikKeTopik, ids, awal, sekarang + 1, offsetMenit);
   const lalu = ringkasPeriode(jawaban, soalById, subtopikKeTopik, ids, awalLalu, awal, offsetMenit);
-  const hariPeriode = jenis === 'hari' ? 1 : jenis === 'minggu' ? 7 : Math.round((awalPeriode('bulan', awal + 32 * HARI_MS, offsetMenit) - awal) / HARI_MS);
+  const awalBerikut = jenis === 'hari' ? awal + HARI_MS : jenis === 'minggu' ? awal + 7 * HARI_MS : awalPeriode('bulan', awal + 32 * HARI_MS, offsetMenit);
+  const hariPeriode = Math.round((awalBerikut - awal) / HARI_MS);
   const target = Math.ceil((TARGET_MINGGUAN / 7) * hariPeriode);
   const kata = { hari: ['hari ini', 'kemarin'], minggu: ['minggu ini', 'minggu lalu'], bulan: ['bulan ini', 'bulan lalu'] }[jenis];
-  const pesan: string[] = [];
+  const pesan: PesanInsight[] = [];
+  const perHari = jenis === 'hari' ? [] : aktivitasHarian(jawaban, awal, awalBerikut, offsetMenit);
 
+  // Target yang wajar sampai hari ini (bukan target penuh periode), supaya awal minggu tidak langsung "tertinggal".
+  const hariBerjalan = Math.min(hariPeriode, nomorHari(sekarang, offsetMenit) - nomorHari(awal, offsetMenit) + 1);
+  const targetSejauhIni = Math.ceil((target * hariBerjalan) / hariPeriode);
+
+  let kesimpulan: PesanInsight;
   if (ini.dijawab === 0) {
-    pesan.push(`Belum ada soal yang dikerjakan ${kata[0]}. Mulai dengan 10 soal latihan adaptif.`);
+    kesimpulan = { nada: 'info', teks: `Belum ada soal ${kata[0]}. Mulai dengan 10 soal latihan adaptif.`, aksi: { label: 'Mulai latihan', ke: '/latihan?adaptif=1' } };
+  } else if (ini.dijawab >= target) {
+    kesimpulan = { nada: 'baik', teks: `Target ${kata[0]} tercapai: ${ini.dijawab} dari ${target} soal.` };
+  } else if (ini.dijawab >= targetSejauhIni) {
+    kesimpulan = { nada: 'baik', teks: `Sesuai jadwal: ${ini.dijawab} soal, target ${kata[0]} ${target} soal (kurang ${target - ini.dijawab}).` };
   } else {
-    const sisa = target - ini.dijawab;
-    pesan.push(
-      sisa > 0
-        ? `${ini.dijawab} dari target ${target} soal ${kata[0]}; kurang ${sisa} soal lagi.`
-        : `Target ${target} soal ${kata[0]} tercapai (${ini.dijawab} soal). 🎉`,
-    );
+    kesimpulan = {
+      nada: 'perhatian',
+      teks: `Tertinggal ${targetSejauhIni - ini.dijawab} soal dari jadwal. Target ${kata[0]} ${target} soal, baru ${ini.dijawab}.`,
+      aksi: { label: 'Latihan 10 soal', ke: '/latihan?adaptif=1' },
+    };
+  }
+
+  if (ini.dijawab > 0) {
     if (ini.akurasi != null) {
-      const status = ini.akurasi >= TARGET_AKURASI ? 'sudah di atas' : 'masih di bawah';
-      pesan.push(`Akurasi ${kata[0]} ${persen(ini.akurasi)}, ${status} target 80%.`);
-    }
-    if (ini.akurasi != null && lalu.akurasi != null && lalu.dijawab >= 5) {
-      const d = Math.round((ini.akurasi - lalu.akurasi) * 100);
-      if (d !== 0) pesan.push(`Akurasi ${d > 0 ? 'naik' : 'turun'} ${Math.abs(d)} poin dibanding ${kata[1]}.`);
+      const d = lalu.akurasi != null && lalu.dijawab >= 5 ? Math.round((ini.akurasi - lalu.akurasi) * 100) : 0;
+      const banding = d ? ` (${d > 0 ? 'naik' : 'turun'} ${Math.abs(d)} poin dari ${kata[1]})` : '';
+      pesan.push(
+        ini.akurasi >= TARGET_AKURASI
+          ? { nada: 'baik', teks: `Akurasi ${persen(ini.akurasi)}, sudah di atas target 80%${banding}.` }
+          : { nada: 'perhatian', teks: `Akurasi ${persen(ini.akurasi)}, masih di bawah target 80%${banding}. Baca pembahasan setiap soal yang salah.` },
+      );
     }
     const lemah = ini.perTopik.filter((p) => p.dijawab >= 3 && p.akurasi != null).sort((a, b) => a.akurasi! - b.akurasi!)[0];
     if (lemah && lemah.akurasi! < TARGET_AKURASI) {
-      pesan.push(`Topik terlemah ${kata[0]}: ${topik.find((t) => t.id === lemah.id)?.nama} (${persen(lemah.akurasi!)}).`);
+      pesan.push({
+        nada: 'perhatian',
+        teks: `Topik terlemah: ${topik.find((t) => t.id === lemah.id)?.nama} (${persen(lemah.akurasi!)}). Ulangi materinya sebelum menambah latihan.`,
+        aksi: { label: 'Buka materi', ke: `/materi/${lemah.id}` },
+      });
     }
     if (ini.detikPerSoal != null) {
+      const dtk = Math.round(ini.detikPerSoal);
       pesan.push(
         ini.detikPerSoal <= DETIK_PER_SOAL_OSNK
-          ? `Kecepatan ${Math.round(ini.detikPerSoal)} detik/soal, sudah sesuai tempo OSN-K (≤ ${DETIK_PER_SOAL_OSNK} detik).`
-          : `Kecepatan ${Math.round(ini.detikPerSoal)} detik/soal, lebih lambat dari tempo OSN-K (${DETIK_PER_SOAL_OSNK} detik). Latih soal yang sudah dikuasai supaya lebih cepat.`,
+          ? { nada: 'baik', teks: `Tempo ${dtk} detik per soal, sudah cukup cepat untuk OSN-K (maks. ${DETIK_PER_SOAL_OSNK} detik).` }
+          : { nada: 'perhatian', teks: `Tempo ${dtk} detik per soal, lebih lambat dari tempo OSN-K (${DETIK_PER_SOAL_OSNK} detik). Ulangi soal yang sudah dikuasai supaya lebih cepat.` },
       );
     }
-    if (jenis !== 'hari') pesan.push(`Aktif ${ini.hariAktif} hari ${kata[0]}.`);
+    if (jenis !== 'hari') pesan.push({ nada: ini.hariAktif >= Math.min(5, hariBerjalan) * (hariPeriode / 7) ? 'baik' : 'info', teks: `Belajar ${ini.hariAktif} dari ${hariBerjalan} hari ${kata[0]}.` });
   }
-  return { jenis, ini, lalu, target, pesan };
+  return { jenis, ini, lalu, target, kesimpulan, pesan, perHari };
 }
 
 // ===== Jadwal mingguan =====

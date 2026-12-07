@@ -3,19 +3,22 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { hitungSkor } from '../src/lib/skor';
+import { batasWaktuSesi, sisaDetikSesi } from '../src/lib/waktuSesi';
 import { buatAcak, kocok } from '../src/lib/acak';
 import { perbaruiJadwal, jatuhTempo } from '../src/lib/ulasan';
 import { akurasiPerSubtopik, akurasiPerTopik } from '../src/lib/statistik';
 import { layakSimulasi, nomorDiPaket, pilihAdaptif, saring, soalPaketAsli } from '../src/lib/pilihSoal';
 import { validasiKonten } from '../src/lib/validasi';
+import { daftarDaerah, jumlahHimpunan, periksaVenn } from '../src/lib/venn';
 import { bintang, comboTerpanjang, daftarLencana, infoLevel, streakHari, totalXp } from '../src/lib/gamifikasi';
-import { awalPeriode, buatInsight, buatJadwal, evaluasiEfektivitas, hariDalamMinggu, rekapMingguan } from '../src/lib/insight';
+import { aktivitasHarian, awalPeriode, buatInsight, buatJadwal, evaluasiEfektivitas, hariDalamMinggu, rekapMingguan } from '../src/lib/insight';
 import { bacaCadangan, namaFileCadangan, perluCadangan, susunCadangan } from '../src/lib/cadangan';
 import { buatIndeks, cari, cuplikan, teksPolos, tokenKueri } from '../src/lib/pencarian';
 import { tebakBahasa, warnaiKode } from '../src/lib/warnaKode';
 import { buatTabel, cariPembeda, daftarVariabel, evaluasi, pecahEkuivalen, tulisEkspresi, uraiEkspresi } from '../src/lib/boolean';
 import { buatKodeSinkron, gabungProgres, hitungUlangUlasan, KUNCI_PENGATURAN_LOKAL, kodeSah, normalisasiUrl, siapUnggah } from '../src/lib/sinkron';
-import { SKOR_BAWAAN, type DataProgres, type Jawaban, type Sesi, type Soal, type Topik } from '../src/types';
+import { batasLulus, hitungPenguasaan, pilihSoalCek, rekomendasiBelajar, siapLatihan } from '../src/lib/penguasaan';
+import { SKOR_BAWAAN, type DataProgres, type DataVenn, type Jawaban, type Sesi, type Soal, type Topik } from '../src/types';
 
 const akar = join(import.meta.dirname, '..', 'content');
 const soal: Soal[] = JSON.parse(readFileSync(join(akar, 'soal', 'paket-01.json'), 'utf8'));
@@ -34,6 +37,17 @@ uji('skor: +4 benar, −1 salah, 0 kosong', () => {
   const salahB = (['A', 'B', 'C', 'D', 'E'] as const).find((o) => o !== b.kunci)!;
   const r = hitungSkor([a, b, c], { [a.id]: a.kunci, [b.id]: salahB, [c.id]: null }, SKOR_BAWAAN);
   assert.deepEqual([r.benar, r.salah, r.kosong, r.skor, r.skorMaks], [1, 1, 1, 3, 12]);
+});
+
+uji('simulasi: waktu terus berkurang saat halaman ditutup atau tab dijeda', () => {
+  const mulai = 10_000;
+  const batas = batasWaktuSesi({ mulai, batasDetik: 300 });
+  assert.equal(batas, 310_000);
+  assert.equal(sisaDetikSesi(batas!, 69_001), 241);
+  assert.equal(sisaDetikSesi(batas!, 309_999), 1);
+  assert.equal(sisaDetikSesi(batas!, 310_000), 0);
+  assert.equal(sisaDetikSesi(batas!, 640_000), 0);
+  assert.equal(batasWaktuSesi({ mulai }), undefined);
 });
 
 uji('kocok: deterministik dengan seed & tidak kehilangan elemen', () => {
@@ -96,6 +110,68 @@ uji('validasi: menangkap LaTeX rusak menjadi karakter kontrol', () => {
   const rusak = { ...soal[0], id: 'y', pembahasan: '$\text{KPK}$' }; // \t → TAB
   const g = validasiKonten([{ id: 'paket-01', driveFileId: 'a' } as never], topik, [rusak], []);
   assert.ok(g.some((x) => x.includes('karakter kontrol')));
+});
+
+uji('validasi: cek cepat materi wajib punya tanya dan jawab', () => {
+  const sumberUji = [{ id: 'paket-01', driveFileId: 'a' } as never];
+  const m = { id: 'm-uji', subtopikId: 'md-logika', sumberId: 'paket-01', judul: 'J', isi: 'I' };
+  assert.deepEqual(validasiKonten(sumberUji, topik, [], [{ ...m, cekCepat: [{ tanya: 'T?', jawab: 'J' }] }]), []);
+  const g = validasiKonten(sumberUji, topik, [], [{ ...m, cekCepat: [{ tanya: 'T?', jawab: ' ' }] }]);
+  assert.deepEqual(g, ['materi m-uji: cekCepat ke-1 harus punya tanya dan jawab']);
+  const dolar = validasiKonten(sumberUji, topik, [], [{ ...m, cekCepat: [{ tanya: 'Berapa $x?', jawab: '2' }] }]);
+  assert.deepEqual(dolar, ['materi m-uji: cekCepat ke-1 jumlah tanda $ ganjil (LaTeX tidak tertutup)']);
+});
+
+uji('venn: urutan daerah dan data sah untuk dua atau tiga himpunan', () => {
+  assert.deepEqual(daftarDaerah(2), ['A', 'B', 'AB']);
+  assert.deepEqual(daftarDaerah(3), ['A', 'B', 'AB', 'C', 'AC', 'BC', 'ABC']);
+  assert.deepEqual(periksaVenn({ himpunan: ['A', '$B$'], daerah: { A: 0, AB: '12-x', luar: 9 }, sorot: ['B', 'luar'] }), []);
+  assert.deepEqual(periksaVenn({ himpunan: ['A', 'B', 'C'], daerah: { ABC: '12345678' }, sorot: ['AC'] }), []);
+});
+
+uji('venn: menolak jumlah himpunan, label, kunci, dan nilai yang salah', () => {
+  for (const n of [0, 1, 4]) {
+    assert.match(periksaVenn({ himpunan: Array(n).fill('A'), daerah: {} })[0], /2 atau 3/);
+  }
+  const data: DataVenn = {
+    himpunan: ['A', ' '],
+    daerah: { A: -1, B: 2.5, AB: ' ', C: '123456789', BA: 2, luar: Infinity },
+    sorot: ['BC', 'BA'],
+  };
+  const galat = periksaVenn(data);
+  assert.equal(galat.length, 10);
+  for (const bagian of ['label himpunan ke-2', 'kunci daerah "C"', 'kunci daerah "BA"', 'kunci sorot "BC"', 'kunci sorot "BA"']) {
+    assert.ok(galat.some((pesan) => pesan.includes(bagian)), bagian);
+  }
+  for (const kunci of ['A', 'B', 'AB', 'C', 'luar']) {
+    assert.ok(galat.some((pesan) => pesan.includes(`nilai daerah "${kunci}"`)), kunci);
+  }
+});
+
+uji('venn: jumlah mencakup semua irisan dengan huruf yang diminta', () => {
+  const dua = { himpunan: ['A', 'B'], daerah: { A: 0, B: 8, AB: 3, luar: 10 } };
+  assert.equal(jumlahHimpunan(dua, 'A'), 3);
+  assert.equal(jumlahHimpunan(dua, 'B'), 11);
+  assert.equal(jumlahHimpunan(dua, 'C'), null);
+  assert.equal(jumlahHimpunan(dua, 'AB'), null);
+  const tiga = { himpunan: ['A', 'B', 'C'], daerah: { ...dua.daerah, C: 5, AC: 2, BC: 4, ABC: 1 } };
+  assert.equal(jumlahHimpunan(tiga, 'A'), 6);
+  assert.equal(jumlahHimpunan(tiga, 'B'), 16);
+  assert.equal(jumlahHimpunan(tiga, 'C'), 12);
+  assert.equal(jumlahHimpunan({ ...dua, daerah: { A: 9 } }, 'A'), null);
+  assert.equal(jumlahHimpunan({ ...tiga, daerah: { ...tiga.daerah, AC: 'x' } }, 'C'), null);
+});
+
+uji('validasi: galat venn diawali dengan id soal', () => {
+  const sumber = [{ id: 'paket-01', driveFileId: 'a' }] as never[];
+  const contoh = { ...soal[0], id: 'venn-uji', nomorAsli: 1 };
+  assert.deepEqual(validasiKonten(sumber, topik, [{ ...contoh, venn: undefined }], []), []);
+  assert.deepEqual(validasiKonten(sumber, topik, [{ ...contoh, venn: { himpunan: ['A', 'B'], daerah: { AB: 5 } } }], []), []);
+  const rusak = { ...contoh, venn: { himpunan: ['A', 'B'], daerah: { AC: 2 }, sorot: ['ABC'] } };
+  assert.deepEqual(validasiKonten(sumber, topik, [rusak], []), [
+    'soal venn-uji: venn kunci daerah "AC" tidak valid',
+    'soal venn-uji: venn kunci sorot "ABC" tidak valid',
+  ]);
 });
 
 uji('simulasi: urutan asli ikut soal dari paket lain, soal data cacat dilewati', () => {
@@ -198,10 +274,29 @@ uji('insight: minggu ini vs minggu lalu, target, dan pesan', () => {
   const js = [jwb('p01-01', true, SABTU - HARI), jwb('p01-02', false, SABTU), jwb('p01-03', true, SABTU), jwb('p01-04', true, SABTU - 7 * HARI)];
   const r = buatInsight('minggu', js, soalById, subKeTopik, topik, SABTU, 0);
   assert.deepEqual([r.ini.dijawab, r.ini.benar, r.ini.hariAktif, r.lalu.dijawab, r.target], [3, 2, 2, 1, 60]);
-  assert.ok(r.pesan[0].includes('kurang 57'));
+  // Sabtu = hari ke-6: target sejauh ini ceil(60·6/7) = 52, baru 3 soal → tertinggal 49.
+  assert.equal(r.kesimpulan.nada, 'perhatian');
+  assert.ok(r.kesimpulan.teks.includes('Tertinggal 49'));
+  assert.equal(r.perHari.length, 7);
+  assert.deepEqual(r.perHari.map((h) => h.dijawab), [0, 0, 0, 0, 1, 2, 0]);
+  assert.ok(r.pesan.some((p) => p.nada === 'perhatian' && p.teks.startsWith('Akurasi 67%')));
   assert.equal(buatInsight('hari', js, soalById, subKeTopik, topik, SABTU, 0).ini.dijawab, 2);
   assert.equal(buatInsight('bulan', js, soalById, subKeTopik, topik, SABTU, 0).target, Math.ceil((60 / 7) * 31));
-  assert.ok(buatInsight('hari', [], soalById, subKeTopik, topik, SABTU, 0).pesan[0].startsWith('Belum ada soal'));
+  const kosong = buatInsight('hari', [], soalById, subKeTopik, topik, SABTU, 0);
+  assert.ok(kosong.kesimpulan.teks.startsWith('Belum ada soal') && kosong.kesimpulan.aksi?.ke === '/latihan?adaptif=1');
+  assert.equal(kosong.pesan.length, 0);
+  assert.equal(kosong.perHari.length, 0);
+  // Hari pertama minggu: 9 soal ≥ target sejauh ini ceil(60/7) = 9 → sesuai jadwal.
+  const senin = Date.UTC(2026, 11, 7, 12);
+  const sembilan = Array.from({ length: 9 }, (_, i) => jwb('p01-01', true, senin - i));
+  assert.equal(buatInsight('minggu', sembilan, soalById, subKeTopik, topik, senin, 0).kesimpulan.nada, 'baik');
+});
+
+uji('insight: aktivitas harian per tanggal (WIB)', () => {
+  const awal = awalPeriode('minggu', SABTU, -420);
+  const r = aktivitasHarian([jwb('p01-01', true, awal), jwb('p01-02', false, awal + HARI - 1), { ...jwb('p01-03', true, awal), pilihan: null }], awal, awal + 7 * HARI, -420);
+  assert.equal(r.length, 7);
+  assert.deepEqual([r[0].dijawab, r[0].benar, r[1].dijawab], [2, 1, 0]);
 });
 
 uji('jadwal: fondasi → simulasi → pemantapan, topik tuntas dilewati', () => {
@@ -468,6 +563,60 @@ uji('warna kode: tebak bahasa', () => {
   assert.equal(tebakBahasa('x := x + 1;'), 'pascal');
   assert.equal(tebakBahasa('begin\n  a\nend.'), 'pascal');
   assert.equal(tebakBahasa('int x = 1;\nx += 2;'), 'cpp');
+});
+
+// ===== Penguasaan materi =====
+const materiUji = new Map([['md-logika', ['m-md-logika']], ['md-kesimpulan', ['m-md-kesimpulan']], ['md-permutasi', ['m-md-permutasi', 'm-md-aturan-cacah']]]);
+const topikUji: Topik[] = [{ id: 'md', nama: 'MD', urutan: 1, subtopik: [{ id: 'md-logika', nama: 'Logika' }, { id: 'md-kesimpulan', nama: 'Kesimpulan' }, { id: 'md-permutasi', nama: 'Permutasi' }, { id: 'md-kosong', nama: 'Tanpa soal' }] }];
+const tahapDari = (r: ReturnType<typeof hitungPenguasaan>) => Object.fromEntries(r.map((p) => [p.id, p.tahap]));
+
+uji('penguasaan: batas lulus 2/3', () => {
+  assert.deepEqual([1, 2, 3].map(batasLulus), [1, 2, 2]);
+  assert.ok(siapLatihan('paham') && siapLatihan('mahir') && !siapLatihan('dibaca') && !siapLatihan('perlu-ulang'));
+});
+
+uji('penguasaan: belum → dibaca → paham → mahir / perlu-ulang', () => {
+  const dasar = { materiPerSubtopik: new Map([...materiUji, ['md-kosong', ['m-x']]]), soalById, ringkasan: new Set<string>(), sesi: [] as Sesi[], jawaban: [] as Jawaban[] };
+  let t = tahapDari(hitungPenguasaan(topikUji, { ...dasar, dibaca: new Set(['m-md-permutasi']) }));
+  assert.deepEqual(t, { 'md-logika': 'belum', 'md-kesimpulan': 'belum', 'md-permutasi': 'belum', 'md-kosong': 'belum' });
+
+  // Cek pemahaman md-logika: 2 dari 2 benar → paham. md-kesimpulan: 0 dari 2 → tetap dibaca.
+  const sesi: Sesi[] = [
+    { id: 7, mode: 'belajar', soalIds: ['p01-01', 'p01-02'], mulai: 1, selesai: 2, aturanSkor: SKOR_BAWAAN },
+    { id: 8, mode: 'belajar', soalIds: ['p01-03', 'p01-04'], mulai: 3, selesai: 4, aturanSkor: SKOR_BAWAAN },
+  ];
+  const jawaban = [jwbUji(1, 7, 'p01-01', true, 1), jwbUji(2, 7, 'p01-02', true, 2), jwbUji(3, 8, 'p01-03', false, 3), jwbUji(4, 8, 'p01-04', false, 4)];
+  const r = hitungPenguasaan(topikUji, { ...dasar, dibaca: new Set(['m-md-logika', 'm-md-kesimpulan', 'm-x']), ringkasan: new Set(['md-kosong']), sesi, jawaban });
+  t = tahapDari(r);
+  assert.deepEqual(t, { 'md-logika': 'paham', 'md-kesimpulan': 'dibaca', 'md-permutasi': 'belum', 'md-kosong': 'paham' });
+  assert.deepEqual(r.find((p) => p.id === 'md-kesimpulan')!.cekTerakhir, { benar: 0, total: 2, lulus: false, waktu: 4 });
+
+  // Tiga jawaban salah lagi di md-logika → perlu diulang; lima benar di md-permutasi → mahir (walau belum dibaca).
+  const lagi = [...jawaban, ...[5, 6, 7].map((i) => jwbUji(i, 9, 'p01-01', false, 10 + i)), ...[8, 9, 10, 11, 12].map((i) => jwbUji(i, 9, 'p01-18', true, 10 + i))];
+  t = tahapDari(hitungPenguasaan(topikUji, { ...dasar, dibaca: new Set(['m-md-logika']), sesi, jawaban: lagi }));
+  assert.equal(t['md-logika'], 'perlu-ulang');
+  assert.equal(t['md-permutasi'], 'mahir');
+});
+
+uji('penguasaan: rekomendasi mengikuti urutan belajar', () => {
+  const p = (id: string, tahap: 'belum' | 'dibaca' | 'paham' | 'mahir' | 'perlu-ulang', kartuDibaca = 0) => ({ id, tahap, kartuDibaca, kartuTotal: 1, adaSoal: true, adaRingkasan: false, cekTerakhir: null, dijawab: 0, akurasi: null });
+  assert.deepEqual(rekomendasiBelajar([p('a', 'paham'), p('b', 'belum'), p('c', 'dibaca')]), { subtopikId: 'c', alasan: 'lanjutkan' });
+  assert.deepEqual(rekomendasiBelajar([p('a', 'belum'), p('b', 'perlu-ulang')]), { subtopikId: 'b', alasan: 'perlu-ulang' });
+  assert.deepEqual(rekomendasiBelajar([p('a', 'mahir'), p('b', 'belum')]), { subtopikId: 'b', alasan: 'mulai' });
+  assert.equal(rekomendasiBelajar([p('a', 'mahir'), p('b', 'paham')]), null);
+});
+
+uji('penguasaan: soal cek termudah dulu, tanpa contoh, soal lama di belakang', () => {
+  const kombinasi = soal.filter((q) => q.subtopikId === 'md-kombinasi'); // 23 mudah, 24/26/27 sedang, 25 sulit
+  const r = pilihSoalCek(kombinasi, 'p01-23', new Set(), buatAcak(1));
+  assert.equal(r.length, 3);
+  assert.ok(!r.some((q) => q.id === 'p01-23'));
+  assert.ok(r.every((q) => q.tingkat === 'sedang'));
+  const ulang = pilihSoalCek(kombinasi, 'p01-23', new Set(r.map((q) => q.id)), buatAcak(2));
+  assert.ok(ulang.some((q) => q.id === 'p01-25')); // satu-satunya yang belum dipakai, sisanya soal lama
+  assert.equal(ulang.at(-1)!.id, 'p01-25'); // ditampilkan dari yang termudah
+  assert.equal(ulang.length, 3);
+  assert.equal(pilihSoalCek(soal.filter((q) => q.subtopikId === 'md-logika'), 'p01-01', new Set()).length, 1);
 });
 
 console.log(`\n${lulus} uji lulus`);

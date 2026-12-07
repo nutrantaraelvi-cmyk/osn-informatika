@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { db, mulaiSesi } from '../db';
 import { soal as semuaSoal, soalById, subtopikKeTopik, sumberBersoal, topik } from '../content';
 import { pilihAdaptif, saring } from '../lib/pilihSoal';
 import { akurasiPerSubtopik } from '../lib/statistik';
 import { kocok } from '../lib/acak';
 import { Pengerjaan } from '../components/Pengerjaan';
+import { usePenguasaan } from '../components/usePenguasaan';
+import { LencanaTahap } from '../components/LencanaTahap';
+import { siapLatihan } from '../lib/penguasaan';
+import { namaSubtopik } from '../content';
 import type { Soal } from '../types';
 
 export default function Latihan() {
@@ -17,6 +21,7 @@ export default function Latihan() {
   const subtopik = params.get('subtopik') ?? '';
   const [sesi, setSesi] = useState<{ id: number; soal: Soal[] } | null>(null);
 
+  const { peta, siap } = usePenguasaan();
   const kandidat = saring(semuaSoal, { topikId: topikId || undefined, sumberId: sumberId || undefined, subtopikIds: subtopik ? [subtopik] : undefined }, subtopikKeTopik);
 
   async function mulai() {
@@ -35,8 +40,9 @@ export default function Latihan() {
 
   return (
     <div className="kartu max-w-xl space-y-4">
-      <h1 className="judul">Latihan</h1>
-      {subtopik && <p className="text-sm">Subtopik terpilih: <code>{subtopik}</code></p>}
+      <h1 className="text-2xl font-bold">Latihan</h1>
+      {subtopik && <p className="text-sm">Subtopik terpilih: <strong>{namaSubtopik.get(subtopik) ?? subtopik}</strong></p>}
+      {siap && <BelajarDulu subtopikIds={[...new Set(kandidat.map((s) => s.subtopikId))]} peta={peta} />}
       <label className="block">
         <span className="text-sm">Topik</span>
         <select className="input" value={topikId} onChange={(e) => setTopikId(e.target.value)}>
@@ -63,6 +69,34 @@ export default function Latihan() {
       </label>
       <p className="text-sm text-slate-500">{kandidat.length} soal cocok dengan pilihan ini.</p>
       <button className="tombol" disabled={kandidat.length === 0} onClick={mulai}>Mulai</button>
+    </div>
+  );
+}
+
+/** Pengingat "belajar dulu": subtopik di pilihan ini yang belum lulus cek pemahaman. Tidak memblokir latihan. */
+function BelajarDulu({ subtopikIds, peta }: { subtopikIds: string[]; peta: ReturnType<typeof usePenguasaan>['peta'] }) {
+  const belum = subtopikIds.map((id) => peta.get(id)).filter((p) => p && !siapLatihan(p.tahap) && p.kartuTotal > 0);
+  if (belum.length === 0) return null;
+  // Urutkan: perlu diulang dulu, lalu urutan belajar.
+  const urut = [...belum.filter((p) => p!.tahap === 'perlu-ulang'), ...belum.filter((p) => p!.tahap !== 'perlu-ulang')];
+  const semua = belum.length === subtopikIds.length;
+  return (
+    <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-900 dark:bg-amber-950/30">
+      <p className="font-semibold">
+        {semua ? 'Belajar dulu sebelum latihan' : `${belum.length} dari ${subtopikIds.length} subtopik belum dipelajari`}
+      </p>
+      <p className="text-slate-600 dark:text-slate-300">
+        Latihan paling efektif setelah konsepnya paham. Satu subtopik ±10 menit: baca kartu, lihat contoh, lalu cek 3 soal.
+      </p>
+      <ul className="space-y-1.5">
+        {urut.slice(0, 3).map((p) => (
+          <li key={p!.id} className="flex flex-wrap items-center gap-2">
+            <Link className="font-medium text-indigo-700 underline dark:text-indigo-300" to={`/belajar/${p!.id}`}>{namaSubtopik.get(p!.id)}</Link>
+            <LencanaTahap tahap={p!.tahap} />
+          </li>
+        ))}
+        {urut.length > 3 && <li className="text-slate-500">dan {urut.length - 3} subtopik lain</li>}
+      </ul>
     </div>
   );
 }

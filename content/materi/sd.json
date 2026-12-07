@@ -8,7 +8,13 @@
     "kode": {
       "pascal": "var tumpuk: array[1..1000] of longint;\n    puncak: longint = 0;\nprocedure push(x: longint);\nbegin puncak := puncak + 1; tumpuk[puncak] := x; end;\nprocedure pop;\nbegin puncak := puncak - 1; end;\n{ elemen teratas: tumpuk[puncak] }",
       "cpp": "stack<int> s;   // LIFO\ns.push(5); s.push(7);\ncout << s.top();  // 7\ns.pop();\n\nqueue<int> q;   // FIFO\nq.push(5); q.push(7);\ncout << q.front();  // 5\nq.pop();"
-    }
+    },
+    "cekCepat": [
+      {
+        "tanya": "Operasi: push 1, push 2, pop, push 3, push 4, pop, pop. Apa isi **stack** di akhir? Bagaimana jika strukturnya **queue**?",
+        "jawab": "Stack: **[1]** (pop selalu membuang yang terakhir masuk: 2, lalu 4, lalu 3). Queue: **[4]** (pop membuang yang paling depan: 1, lalu 2, lalu 3)."
+      }
+    ]
   },
   {
     "id": "m-sd-heap",
@@ -18,7 +24,13 @@
     "isi": "**Heap** menyimpan data dan selalu bisa memberi elemen **terbesar** (max-heap) atau **terkecil** (min-heap) dengan cepat: `push` $O(\\log N)$, `pop` $O(\\log N)$, `top` $O(1)$. Bandingkan dengan array yang diurutkan ulang setiap kali ditambah: $O(N \\log N)$.\n\n**Binary heap** berbentuk **complete binary tree** (semua tingkat penuh kecuali paling bawah, dan tingkat bawah terisi dari kiri), dengan sifat **setiap node ≥ anak-anaknya** (untuk max-heap).\n\n**Disimpan di array:** dengan indeks mulai dari 1, anak kiri node $i$ adalah $2i$, anak kanan $2i + 1$, dan orang tua $\\lfloor i/2 \\rfloor$ (dengan indeks dari 0: $2i + 1$, $2i + 2$, $\\lfloor (i-1)/2 \\rfloor$).\n\n- **Push:** taruh di posisi kosong paling akhir, lalu **naikkan**, yaitu tukar dengan orang tua selama orang tuanya lebih kecil\n- **Pop:** tukar akar dengan elemen terakhir, buang yang terakhir, lalu **turunkan** akar baru, yaitu tukar dengan anak **terbesar** selama anaknya lebih besar\n\nTinggi pohon $O(\\log N)$, jadi pertukarannya paling banyak $O(\\log N)$.\n\n**Heapsort:** masukkan semua data ke heap ($O(N)$ dengan *makeHeap*), lalu `pop` $N$ kali. Totalnya $O(N \\log N)$. Keunggulannya **partial sort**: untuk $K$ elemen terkecil cukup $O(N + K \\log N)$.\n\nHeap adalah \"mesin\" di balik **Dijkstra**. Di C++ tersedia `priority_queue`.",
     "kode": {
       "cpp": "priority_queue<int> maks;                              // max-heap\npriority_queue<int, vector<int>, greater<int>> mini;   // min-heap\nmaks.push(5); maks.push(7); maks.push(3);\ncout << maks.top();  // 7\nmaks.pop();          // sekarang top = 5"
-    }
+    },
+    "cekCepat": [
+      {
+        "tanya": "Max-heap disimpan di array (indeks mulai 1): 9, 7, 8, 3, 5. Bagaimana isi array setelah push 10?",
+        "jawab": "**10, 7, 9, 3, 5, 8.** Nilai 10 masuk di indeks 6, naik menukar orang tuanya 8 (indeks 3), lalu naik lagi menukar 9 (indeks 1)."
+      }
+    ]
   },
   {
     "id": "m-sd-dsu",
@@ -29,6 +41,12 @@
     "kode": {
       "pascal": "function cari(x: longint): longint;\nbegin\n  if par[x] = x then cari := x\n  else begin\n    par[x] := cari(par[x]);   { path compression }\n    cari := par[x];\n  end;\nend;\n\nprocedure gabung(a, b: longint);\nbegin\n  par[cari(a)] := cari(b);\nend;",
       "cpp": "int cari(int x) {\n  return par[x] == x ? x : par[x] = cari(par[x]);\n}\nvoid gabung(int a, int b) { par[cari(a)] = cari(b); }\n// inisialisasi: for (int i = 1; i <= N; i++) par[i] = i;"
-    }
+    },
+    "cekCepat": [
+      {
+        "tanya": "N = 6: gabung(1,2), gabung(3,4), gabung(2,3), gabung(5,6). Berapa banyak kelompok di akhir?",
+        "jawab": "**2**, yaitu {1, 2, 3, 4} dan {5, 6}."
+      }
+    ]
   }
 ]

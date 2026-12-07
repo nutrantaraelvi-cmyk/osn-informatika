@@ -100,7 +100,8 @@
     "petunjuk": "Tulis kuadrat sebagai $k^2$ untuk $0\\le k\\le99$, lalu ubah setiap syarat pembagian menjadi syarat pada $k$.",
     "pembahasan": "Syarat $4\\mid k^2$ setara dengan $2\\mid k$, $5\\mid k^2$ setara dengan $5\\mid k$, dan $6\\mid k^2$ setara dengan $6\\mid k$. Kelipatan 6 sudah tercakup oleh kelipatan 2. Dalam rentang 0–99, ada 50 kelipatan 2, 20 kelipatan 5, dan 10 kelipatan 10. Dengan inklusi–eksklusi, jawabannya $50+20-10=60$.",
     "catatan": "Dicek dua kali (render PDF asli + program brute force, Des 2026): kunci terbukti benar. Teks web menyatakan 0 ikut dihitung; brute force: 60. Catatan sebelumnya: Kunci resmi menghitung 0 sebagai kuadrat sempurna. Jika hanya kuadrat positif yang dihitung, hasilnya 59, yang tidak ada dalam opsi.",
-    "statusKunci": "terverifikasi-sendiri"
+    "statusKunci": "terverifikasi-sendiri",
+    "venn": {"himpunan":["$2 \\mid k$ (setara $4 \\mid k^2$)","$5 \\mid k$"],"daerah":{"A":40,"B":10,"AB":10,"luar":40},"semesta":"k = 0 sampai 99","sorot":["A","B","AB"]}
   },
   {
     "id": "p15-08",

@@ -4,48 +4,84 @@
     "subtopikId": "md-logika",
     "sumberId": "paket-01",
     "judul": "Operasi logika & hukum-hukumnya",
-    "isi": "Ada 5 operasi: konjungsi ($\\land$), disjungsi ($\\lor$), negasi ($\\neg$), implikasi ($\\to$), dan biimplikasi ($\\leftrightarrow$). Hukum yang paling sering dipakai:\n\n- De Morgan: $\\neg(p \\land q) \\equiv \\neg p \\lor \\neg q$ dan $\\neg(p \\lor q) \\equiv \\neg p \\land \\neg q$\n- Implikasi: $p \\to q \\equiv \\neg p \\lor q$\n- Kontraposisi: $p \\to q \\equiv \\neg q \\to \\neg p$\n- Negasi implikasi: $\\neg(p \\to q) \\equiv p \\land \\neg q$\n- Negasi kuantor: $\\neg\\forall x\\,P(x) \\equiv \\exists x\\,\\neg P(x)$",
-    "contohSoalId": "p01-02"
+    "isi": "Ada 5 operasi. Hafalkan **kapan hasilnya benar**:\n\n- Konjungsi $p \\land q$ (dan): benar hanya jika **keduanya** benar\n- Disjungsi $p \\lor q$ (atau): benar jika **minimal satu** benar\n- Negasi $\\neg p$ (tidak): membalik nilai\n- Implikasi $p \\to q$ (jika $p$ maka $q$): salah **hanya** saat $p$ benar dan $q$ salah\n- Biimplikasi $p \\leftrightarrow q$: benar jika nilainya **sama**\n\n**Kenapa implikasi begitu?** Anggap $p \\to q$ sebagai janji: \"Jika hujan, aku membawa payung.\" Janji hanya dilanggar saat hujan **dan** tidak membawa payung. Kalau tidak hujan, janji tidak dilanggar, apa pun yang terjadi. Jadi saat $p$ salah, $p \\to q$ selalu benar.\n\n**Hukum yang paling sering dipakai:**\n\n- De Morgan: $\\neg(p \\land q) \\equiv \\neg p \\lor \\neg q$ dan $\\neg(p \\lor q) \\equiv \\neg p \\land \\neg q$. Negasi \"Ani pintar **dan** rajin\" adalah \"Ani tidak pintar **atau** tidak rajin\": cukup satu sifat yang gagal\n- Implikasi: $p \\to q \\equiv \\neg p \\lor q$ (janji ditepati jika tidak hujan, atau membawa payung)\n- Kontraposisi: $p \\to q \\equiv \\neg q \\to \\neg p$. \"Jika hujan, jalan basah\" sama dengan \"Jika jalan tidak basah, tidak hujan\"\n- Negasi implikasi: $\\neg(p \\to q) \\equiv p \\land \\neg q$, yaitu satu-satunya cara janji dilanggar\n- Negasi kuantor: $\\neg\\forall x\\,P(x) \\equiv \\exists x\\,\\neg P(x)$. Negasi \"semua siswa lulus\" adalah \"**ada** siswa yang tidak lulus\"\n\n**Jebakan pilihan ganda:**\n\n- Konvers $q \\to p$ dan invers $\\neg p \\to \\neg q$ **tidak** ekuivalen dengan $p \\to q$\n- Negasi \"Jika hujan, aku membawa payung\" **bukan** \"Jika hujan, aku tidak membawa payung\", melainkan \"Hujan **dan** aku tidak membawa payung\"\n- Negasi \"semua lulus\" **bukan** \"semua tidak lulus\"\n\nRagu dua bentuk ekuivalen atau tidak? Uji di tabel kebenaran di bawah kartu ini.",
+    "contohSoalId": "p01-02",
+    "cekCepat": [
+      {
+        "tanya": "Apa negasi dari \"Semua siswa membawa buku dan pensil\"?",
+        "jawab": "\"**Ada** siswa yang tidak membawa buku **atau** tidak membawa pensil.\" Negasi kuantor mengubah *semua* menjadi *ada*, lalu De Morgan mengubah *dan* menjadi *atau*."
+      }
+    ]
   },
   {
     "id": "m-md-kesimpulan",
     "subtopikId": "md-kesimpulan",
     "sumberId": "paket-01",
     "judul": "Penarikan kesimpulan",
-    "isi": "- Modus ponens: $p \\to q$, $p$ ⇒ $q$\n- Modus tollens: $p \\to q$, $\\neg q$ ⇒ $\\neg p$\n- Silogisme: $p \\to q$, $q \\to r$ ⇒ $p \\to r$\n\nJebakan umum: dari $p \\to q$ dan $\\neg p$, **tidak** bisa disimpulkan $\\neg q$.",
-    "contohSoalId": "p01-03"
+    "isi": "Sebuah argumen **sah** jika setiap kali semua premis benar, kesimpulannya **pasti** benar.\n\n**Bentuk sah yang perlu dikenali:**\n\n- Modus ponens: $p \\to q$, $p$ ⇒ $q$. \"Jika belajar, Andi lulus. Andi belajar.\" ⇒ Andi lulus\n- Modus tollens: $p \\to q$, $\\neg q$ ⇒ $\\neg p$. \"Andi tidak lulus\" ⇒ Andi tidak belajar. Ini memakai kontraposisi\n- Silogisme: $p \\to q$, $q \\to r$ ⇒ $p \\to r$. Implikasi bisa dirantai seperti domino\n- Silogisme disjungtif: $p \\lor q$, $\\neg p$ ⇒ $q$. Jika salah satu pasti terjadi dan yang satu tidak, yang lain pasti terjadi\n\n**Dua bentuk yang TIDAK sah** (sering jadi opsi pengecoh):\n\n- Menyangkal anteseden: $p \\to q$, $\\neg p$ ⇒ $\\neg q$. \"Andi tidak belajar\" **tidak** berarti Andi tidak lulus; bisa saja ia lulus karena hal lain\n- Membenarkan konsekuen: $p \\to q$, $q$ ⇒ $p$. \"Andi lulus\" **tidak** berarti Andi belajar\n\n**Cara mengecek argumen apa pun:** cari satu keadaan di mana semua premis benar tetapi kesimpulannya salah. Jika ada, argumennya tidak sah. Untuk kedua bentuk tidak sah di atas, keadaan itu adalah $p$ salah dan $q$ benar.\n\n**Langkah di soal cerita:** ubah setiap kalimat menjadi simbol ($p$, $q$, …), rantai implikasinya (pakai kontraposisi jika arahnya terbalik), lalu cocokkan dengan opsi.",
+    "contohSoalId": "p01-03",
+    "cekCepat": [
+      {
+        "tanya": "Jika rajin, maka pintar. Jika pintar, maka juara. Budi tidak juara. Apa kesimpulannya?",
+        "jawab": "**Budi tidak rajin.** Silogisme memberi \"jika rajin maka juara\", lalu modus tollens dengan \"tidak juara\"."
+      }
+    ]
   },
   {
     "id": "m-md-himpunan",
     "subtopikId": "md-himpunan",
     "sumberId": "paket-01",
     "judul": "Inklusi–eksklusi",
-    "isi": "- Dua himpunan: $|A \\cup B| = |A| + |B| - |A \\cap B|$\n- Tiga himpunan: $|A \\cup B \\cup C| = |A|+|B|+|C| - |A\\cap B| - |A\\cap C| - |B\\cap C| + |A\\cap B\\cap C|$\n\nJumlah irisan berpasangan = (tepat dua) + 3 × (ketiganya).",
-    "contohSoalId": "p01-13"
+    "isi": "**Kenapa dikurangi irisan?** Saat menjumlah $|A| + |B|$, anggota yang ada di **keduanya** terhitung dua kali. Jadi kurangi sekali:\n\n$|A \\cup B| = |A| + |B| - |A \\cap B|$\n\n**Tiga himpunan:** $|A \\cup B \\cup C| = |A|+|B|+|C| - |A\\cap B| - |A\\cap C| - |B\\cap C| + |A\\cap B\\cap C|$. Anggota di ketiga himpunan dihitung 3 kali lalu dikurangi 3 kali (ada di tiga irisan berpasangan), sehingga perlu ditambah lagi sekali.\n\n**Contoh:** dari 40 siswa, 25 suka Matematika, 18 suka Fisika, 7 suka keduanya.\n\n- Suka minimal satu: $25 + 18 - 7 = 36$\n- Tidak suka keduanya: $40 - 36 = 4$\n- Hanya Matematika: $25 - 7 = 18$\n\n**Jumlah irisan berpasangan** = (anggota di tepat dua himpunan) + 3 × (anggota di ketiganya), karena anggota di ketiganya muncul di tiga irisan berpasangan sekaligus.\n\n**Tips:** gambar diagram Venn dan isi **dari tengah ke luar**: daerah ketiganya dulu, lalu daerah tepat dua, lalu daerah hanya satu, terakhir daerah di luar semua himpunan. Cek akhirnya: jumlah semua daerah harus sama dengan total.\n\n**Jebakan:** \"suka Matematika\" (termasuk yang juga suka Fisika) berbeda dengan \"**hanya** suka Matematika\".",
+    "contohSoalId": "p01-13",
+    "cekCepat": [
+      {
+        "tanya": "Dari 30 anak, 18 suka bola, 15 suka voli, dan 5 tidak suka keduanya. Berapa yang suka keduanya?",
+        "jawab": "**8.** Yang suka minimal satu $= 30 - 5 = 25$, jadi irisannya $18 + 15 - 25 = 8$."
+      }
+    ]
   },
   {
     "id": "m-md-permutasi",
     "subtopikId": "md-permutasi",
     "sumberId": "paket-01",
     "judul": "Permutasi",
-    "isi": "- Permutasi: $P(n,r) = \\frac{n!}{(n-r)!}$\n- Dengan pengulangan: $n^r$\n- Unsur berulang: $\\frac{n!}{k_1!\\,k_2!\\cdots}$\n- Siklis: $(n-1)!$\n\nTips: objek yang harus berdekatan digabung menjadi satu blok, lalu dikalikan banyak susunan di dalam blok.",
-    "contohSoalId": "p01-18"
+    "isi": "Permutasi = menyusun objek ketika **urutan penting**. Pertanyaan penentu: jika dua objek ditukar posisinya, apakah hasilnya dianggap berbeda? Jika ya, itu permutasi. Jika tidak, itu kombinasi.\n\n**Kenapa** $P(n,r) = \\frac{n!}{(n-r)!}$? Isi posisi satu per satu: posisi pertama ada $n$ pilihan, posisi kedua $n-1$, …, posisi ke-$r$ ada $n-r+1$. Kalikan semuanya (aturan perkalian).\n\nContoh: memilih ketua, wakil, dan sekretaris dari 5 orang $= 5 \\times 4 \\times 3 = 60$.\n\n**Variasi:**\n\n- Dengan pengulangan: $n^r$, karena setiap posisi bebas memilih $n$. PIN 4 digit: $10^4 = 10000$\n- Unsur berulang: $\\frac{n!}{k_1!\\,k_2!\\cdots}$, karena menukar huruf yang sama tidak menghasilkan susunan baru. \"KATAK\" (K dua kali, A dua kali): $\\frac{5!}{2!\\,2!} = 30$\n- Siklis (melingkar): $(n-1)!$. Rotasi dianggap sama, jadi kunci satu orang lalu susun sisanya. 5 orang di meja bundar: $4! = 24$\n\n**Teknik blok:** objek yang harus berdekatan digabung menjadi satu blok, lalu dikalikan banyak susunan di dalam blok. 5 orang berbaris, A dan B harus berdekatan: $4! \\times 2! = 48$.\n\n**Teknik komplemen:** \"tidak boleh berdekatan\" = total − berdekatan $= 5! - 48 = 72$. Lebih mudah daripada menghitung langsung.",
+    "contohSoalId": "p01-18",
+    "cekCepat": [
+      {
+        "tanya": "Berapa banyak susunan 4 huruf **berbeda** yang bisa dibuat dari A, B, C, D, E, F?",
+        "jawab": "**360.** Urutan penting dan tanpa pengulangan: $P(6,4) = 6 \\times 5 \\times 4 \\times 3 = 360$."
+      }
+    ]
   },
   {
     "id": "m-md-kombinasi",
     "subtopikId": "md-kombinasi",
     "sumberId": "paket-01",
     "judul": "Kombinasi & lintasan grid",
-    "isi": "- Kombinasi: $\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$\n- Kombinasi dengan pengulangan: $\\binom{n+r-1}{r}$\n- Lintasan grid kanan/atas dari (0,0) ke (a,b): $\\binom{a+b}{a}$\n- Hockey-stick: $\\sum_{i=r}^{n} \\binom{i}{r} = \\binom{n+1}{r+1}$",
-    "contohSoalId": "p01-23"
+    "isi": "Kombinasi = **memilih** objek tanpa memperhatikan urutan.\n\n**Kenapa** $\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$? Hitung dulu susunan berurutan $P(n,r)$. Setiap kelompok berisi $r$ objek muncul $r!$ kali di sana (semua urutannya), jadi bagi dengan $r!$. Memilih 3 dari 5 orang: $\\frac{60}{3!} = 10$.\n\n**Lintasan grid** kanan/atas dari $(0,0)$ ke $(a,b)$: $\\binom{a+b}{a}$. Setiap lintasan adalah barisan $a$ langkah Kanan dan $b$ langkah Atas, jadi cukup pilih posisi $a$ langkah Kanan di antara $a+b$ langkah. Ke $(3,2)$: $\\binom{5}{3} = 10$.\n\n- Harus lewat titik $P$: (cara ke $P$) × (cara dari $P$ ke tujuan)\n- Tidak boleh lewat $P$: total − yang lewat $P$\n\n**Syarat \"minimal satu\":** hitung total dikurangi yang tidak memenuhi. Panitia 3 orang dari 4 pria dan 3 wanita, minimal 1 wanita: $\\binom{7}{3} - \\binom{4}{3} = 35 - 4 = 31$. **Jebakan:** \"pilih 1 wanita dulu, lalu 2 dari sisanya\" $= 3 \\times \\binom{6}{2} = 45$ menghitung panitia yang sama berkali-kali.\n\n**Rumus lain:**\n\n- Kombinasi dengan pengulangan: $\\binom{n+r-1}{r}$ (lihat kartu Segitiga Pascal)\n- Hockey-stick: $\\sum_{i=r}^{n} \\binom{i}{r} = \\binom{n+1}{r+1}$. Contoh: $\\binom{2}{2} + \\binom{3}{2} + \\binom{4}{2} = 1 + 3 + 6 = 10 = \\binom{5}{3}$",
+    "contohSoalId": "p01-23",
+    "cekCepat": [
+      {
+        "tanya": "Delapan orang saling berjabat tangan, setiap pasang tepat sekali. Berapa banyak jabat tangan?",
+        "jawab": "**28.** Satu jabat tangan = memilih 2 orang tanpa urutan: $\\binom{8}{2} = 28$. Jebakan: $8 \\times 7 = 56$ menghitung setiap pasangan dua kali."
+      }
+    ]
   },
   {
     "id": "m-md-peluang",
     "subtopikId": "md-peluang",
     "sumberId": "paket-01",
     "judul": "Peluang",
-    "isi": "$P(E) = \\frac{n(E)}{n(S)}$. Hitung $n(E)$ dan $n(S)$ dengan aturan kombinatorik yang sama.",
-    "contohSoalId": "p01-28"
+    "isi": "$P(E) = \\dfrac{n(E)}{n(S)}$, dengan syarat setiap hasil di ruang sampel $S$ **sama mungkin** terjadi. Hitung $n(E)$ dan $n(S)$ dengan aturan kombinatorik yang sama (keduanya berurutan, atau keduanya tidak berurutan).\n\n**Aturan yang paling sering dipakai:**\n\n- Komplemen: $P(\\text{bukan } E) = 1 - P(E)$. Untuk \"minimal satu\", hitung $1 - P(\\text{tidak ada sama sekali})$. Melempar 3 koin, minimal satu Angka: $1 - \\frac{1}{8} = \\frac{7}{8}$\n- Gabungan: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$ (inklusi–eksklusi). Jika saling lepas, suku irisannya 0\n- Saling bebas: $P(A \\cap B) = P(A) \\times P(B)$. Dua dadu sama-sama 6: $\\frac16 \\times \\frac16 = \\frac{1}{36}$\n- Tanpa pengembalian: peluang berubah setelah setiap pengambilan. Kotak berisi 3 merah dan 2 biru, diambil 2 sekaligus, keduanya merah: $\\frac{\\binom{3}{2}}{\\binom{5}{2}} = \\frac{3}{10}$, sama dengan $\\frac35 \\times \\frac24$\n\n**Jebakan \"sama mungkin\":** jumlah dua dadu ada 11 nilai (2 sampai 12), tetapi peluang jumlah 7 **bukan** $\\frac{1}{11}$, karena nilai-nilai itu tidak sama mungkin. Hitung pasangan berurutan: ada 36 pasangan, dan 6 di antaranya berjumlah 7, jadi peluangnya $\\frac{6}{36} = \\frac16$.\n\n**Cek cepat:** peluang selalu di antara 0 dan 1. Jika hasilmu lebih dari 1, ada yang terhitung dua kali.",
+    "contohSoalId": "p01-28",
+    "cekCepat": [
+      {
+        "tanya": "Dua dadu dilempar. Berapa peluang jumlah mata dadunya **paling sedikit** 10?",
+        "jawab": "$\\frac{6}{36} = \\frac{1}{6}$. Pasangan berurutannya: (4,6), (5,5), (6,4), (5,6), (6,5), (6,6)."
+      }
+    ]
   },
   {
     "id": "m-md-boolean",
@@ -53,7 +89,13 @@
     "sumberId": "paket-01",
     "judul": "Ekspresi boolean & tabel kebenaran",
     "isi": "Di pemrograman, operasi logika menjadi operator **boolean**: `and` (konjungsi), `or` (disjungsi), `not` (negasi), dan di C++ juga `&&`, `||`, `!`. Ada juga `xor` (benar jika **tepat satu** benar).\n\n**Tabel kebenaran** (T = benar, F = salah):\n\n- $p \\land q$ benar hanya jika keduanya T\n- $p \\lor q$ salah hanya jika keduanya F\n- $p \\to q$ salah **hanya** jika $p$ T dan $q$ F\n- $p \\leftrightarrow q$ benar jika nilainya sama\n\n**Hukum untuk menyederhanakan:** komutatif, asosiatif, distributif ($p \\land (q \\lor r) \\equiv (p \\land q) \\lor (p \\land r)$), identitas ($p \\land T \\equiv p$, $p \\lor F \\equiv p$), dominasi ($p \\lor T \\equiv T$), negasi ($p \\land \\neg p \\equiv F$), idempoten ($p \\lor p \\equiv p$), penyerapan ($p \\lor (p \\land q) \\equiv p$), dan De Morgan.\n\n**Teknik cepat:**\n\n- Ekspresi dengan $n$ variabel punya $2^n$ baris tabel kebenaran\n- Untuk menghitung berapa kombinasi yang membuat ekspresi bernilai T, sering lebih cepat menghitung yang membuatnya **F**, lalu kurangkan dari $2^n$\n- Cek dua ekspresi ekuivalen: cari satu baris yang hasilnya berbeda. Satu baris saja sudah membuktikan tidak ekuivalen\n\nDi soal kode, perhatikan **prioritas operator**: di Pascal `and` lebih kuat dari `or`, dan perbandingan harus diberi kurung, misalnya `(a > 0) and (b > 0)`.",
-    "contohSoalId": "p01-06"
+    "contohSoalId": "p01-06",
+    "cekCepat": [
+      {
+        "tanya": "Dari 8 kombinasi nilai $p, q, r$, berapa yang membuat $p \\lor q \\lor r$ bernilai **benar**?",
+        "jawab": "**7.** Ekspresi \"atau\" hanya salah saat semuanya salah, yaitu 1 baris. Jadi $2^3 - 1 = 7$."
+      }
+    ]
   },
   {
     "id": "m-md-teka-teki",
@@ -61,7 +103,13 @@
     "sumberId": "paket-01",
     "judul": "Teka-teki jujur/bohong",
     "isi": "Soal klasik: ada orang yang selalu jujur (*ksatria*) dan yang selalu bohong (*penipu*), atau orang yang jujur pada hari tertentu saja.\n\n**Kunci:** pernyataan orang jujur **benar**, pernyataan pembohong **salah**. Jadi nilai kebenaran pernyataan = status orangnya.\n\n**Langkah sistematis:**\n\n- Anggap satu kemungkinan, misalnya \"A jujur\"\n- Turunkan semua akibatnya dari pernyataan A, lalu dari pernyataan orang lain\n- Jika muncul **kontradiksi**, anggapan itu salah; coba kemungkinan lain\n- Dengan $n$ orang hanya ada $2^n$ kemungkinan; untuk $n \\le 4$ coba semua\n\n**Pola yang sering keluar:**\n\n- \"Saya pembohong\" tidak mungkin diucapkan siapa pun (paradoks)\n- Jika A berkata \"B pembohong\", maka A dan B pasti **berbeda** jenis\n- Jika A berkata \"B jujur\", maka A dan B **sama** jenis\n\n**Versi hari** (misalnya jujur Senin–Rabu, bohong Kamis–Sabtu): untuk setiap hari, tentukan apakah ia jujur hari itu, lalu cek apakah **semua** pernyataannya cocok. Hari yang lolos semua syarat adalah jawabannya.",
-    "contohSoalId": "p01-09"
+    "contohSoalId": "p01-09",
+    "cekCepat": [
+      {
+        "tanya": "A berkata: \"B pembohong.\" B berkata: \"A dan saya sejenis.\" Siapa yang jujur?",
+        "jawab": "**A jujur, B pembohong.** Karena A menyebut B pembohong, A dan B pasti berbeda jenis, jadi ucapan B salah dan B pembohong. Cek: ucapan A benar, cocok dengan A jujur."
+      }
+    ]
   },
   {
     "id": "m-md-keterbagian",
@@ -69,7 +117,13 @@
     "sumberId": "paket-01",
     "judul": "Menghitung bilangan yang habis dibagi",
     "isi": "Banyak bilangan $1..N$ yang habis dibagi $k$ adalah $\\lfloor N / k \\rfloor$.\n\nUntuk rentang $A..B$: $\\lfloor B/k \\rfloor - \\lfloor (A-1)/k \\rfloor$. Kesalahan umum: memakai $\\lfloor A/k \\rfloor$, sehingga $A$ sendiri tidak terhitung.\n\n**Habis dibagi $a$ atau $b$** memakai inklusi-eksklusi: $\\lfloor N/a \\rfloor + \\lfloor N/b \\rfloor - \\lfloor N/\\text{KPK}(a,b) \\rfloor$. Perhatikan: irisan memakai **KPK**, bukan $a \\times b$. Untuk 4 dan 6, irisannya kelipatan 12, bukan 24.\n\n**Tiga pembagi:** $|A \\cup B \\cup C| = |A| + |B| + |C| - |A \\cap B| - |A \\cap C| - |B \\cap C| + |A \\cap B \\cap C|$.\n\n**Contoh:** bilangan $1..100$ yang habis dibagi 2 atau 3: $50 + 33 - 16 = 67$. Yang **tidak** habis dibagi 2 maupun 3: $100 - 67 = 33$.\n\n**\"Tidak habis dibagi\"** = total − yang habis dibagi (komplemen). Sering lebih mudah menghitung kebalikannya.\n\n**Ciri habis dibagi:** 3 dan 9 dari jumlah digit, 4 dari dua digit terakhir, 8 dari tiga digit terakhir, 11 dari selisih jumlah digit posisi ganjil dan genap.",
-    "contohSoalId": "p01-16"
+    "contohSoalId": "p01-16",
+    "cekCepat": [
+      {
+        "tanya": "Berapa banyak bilangan $1..60$ yang habis dibagi 4 **atau** 6?",
+        "jawab": "**20.** $\\lfloor 60/4 \\rfloor + \\lfloor 60/6 \\rfloor - \\lfloor 60/12 \\rfloor = 15 + 10 - 5 = 20$. Irisannya memakai KPK(4, 6) = 12, bukan 24."
+      }
+    ]
   },
   {
     "id": "m-md-sarang-merpati",
@@ -77,7 +131,13 @@
     "sumberId": "paket-02",
     "judul": "Prinsip sarang merpati (pigeonhole)",
     "isi": "Jika $N$ objek dimasukkan ke $M$ kotak dan $N > M$, pasti ada kotak berisi **≥ 2** objek. Versi umum: pasti ada kotak berisi minimal $\\lceil N / M \\rceil$ objek.\n\nBentuk di Paket 2: jika $N = kM + 1$, pasti ada kotak berisi minimal $k + 1$.\n\n**Soal \"berapa minimum supaya dijamin\":** bayangkan kasus **terburuk** (semua kotak terisi serata mungkin tanpa memenuhi syarat), lalu tambah satu.\n\n- Dijamin 2 kaus kaki sewarna dari 3 warna: $3 + 1 = 4$\n- Dijamin 11 bebek dengan data ulang tahun sama, dengan $7 \\times 365 = 2555$ kemungkinan data: $10 \\times 2555 + 1 = 25551$\n\n**Langkah:** tentukan apa \"kotaknya\" (warna, sisa bagi, tanggal), hitung banyak kotak $M$, lalu isi setiap kotak dengan (syarat − 1) objek dan tambahkan 1.\n\n**Penerapan terkenal:** dari $N$ bilangan, pasti ada sub-barisan berurutan yang jumlahnya habis dibagi $N$. Alasannya, ada $N + 1$ jumlah prefiks $S_0, S_1, \\dots, S_N$ tetapi hanya $N$ kemungkinan sisa bagi $N$. Dua prefiks dengan sisa sama berarti selisihnya habis dibagi $N$.",
-    "contohSoalId": "p02-15"
+    "contohSoalId": "p02-15",
+    "cekCepat": [
+      {
+        "tanya": "Berapa siswa minimum supaya **dijamin** ada 3 siswa yang lahir di bulan yang sama?",
+        "jawab": "**25.** Kasus terburuk: setiap bulan berisi 2 siswa ($2 \\times 12 = 24$), jadi siswa berikutnya pasti menjadi yang ketiga di suatu bulan."
+      }
+    ]
   },
   {
     "id": "m-md-aturan-cacah",
@@ -85,7 +145,13 @@
     "sumberId": "pemrograman-kompetitif-dasar-02-matematika-diskret-dasar-kombinatorik",
     "judul": "Aturan perkalian, penjumlahan & pembagian",
     "isi": "Tiga aturan dasar di balik semua rumus kombinatorik:\n\n- **Perkalian:** proses yang terdiri dari langkah-langkah **berurutan** (dan saling bebas) dikalikan. Dari A ke B ada 3 jalan, dari B ke C ada 2 jalan, jadi A→B→C ada $3 \\times 2 = 6$ cara\n- **Penjumlahan:** pilihan yang **saling lepas** (pilih salah satu) dijumlahkan. Jika ada jalan langsung A→C, totalnya $6 + 1 = 7$. Jika pilihan-pilihannya beririsan, pakai inklusi-eksklusi\n- **Pembagian:** jika setiap susunan yang \"sama\" terhitung $K$ kali, bagi dengan $K$\n\n**Aturan pembagian menghasilkan rumus-rumus ini:**\n\n- \"BACA\": $4!$ menghitung A₁ dan A₂ sebagai berbeda, jadi $\\frac{4!}{2!} = 12$\n- \"MEGAGIGA\" (G 3 kali, A 2 kali): $\\frac{8!}{3!\\,2!} = 3360$\n- Memilih 3 juara berurutan dari 5: $\\frac{5!}{2!} = 60 = P(5,3)$\n- **Melingkar** $N$ orang: $\\frac{N!}{N} = (N-1)!$, karena $N$ rotasi dianggap sama. Untuk 4 orang $\\frac{24}{4} = 6$. (Modul TOKI menulis $4! = 120$, padahal $4! = 24$. Hati-hati, $5! = 120$.)\n- Kalung yang boleh dibalik: bagi 2 lagi, $\\frac{(N-1)!}{2}$\n\n**Kapan dikali, kapan ditambah?** \"Dan kemudian\" → kali. \"Atau\" (kasus terpisah) → tambah.",
-    "contohSoalId": "p01-21"
+    "contohSoalId": "p01-21",
+    "cekCepat": [
+      {
+        "tanya": "Dari A ke B ada 3 jalan, dari B ke C ada 4 jalan. Berapa cara pergi A→C lalu pulang C→A tanpa memakai jalan yang sama dua kali?",
+        "jawab": "**72.** Pergi $3 \\times 4 = 12$ cara. Pulang: dari C ke B tinggal 3 jalan, dari B ke A tinggal 2 jalan, jadi $3 \\times 2 = 6$. Total $12 \\times 6 = 72$."
+      }
+    ]
   },
   {
     "id": "m-md-pascal",
@@ -97,6 +163,12 @@
       "pascal": "{ C[n][r] dengan segitiga Pascal }\nfor n := 0 to MAKS do begin\n  C[n, 0] := 1; C[n, n] := 1;\n  for r := 1 to n - 1 do\n    C[n, r] := C[n-1, r-1] + C[n-1, r];\nend;",
       "cpp": "long long C[MAKS + 1][MAKS + 1];\nfor (int n = 0; n <= MAKS; n++) {\n  C[n][0] = C[n][n] = 1;\n  for (int r = 1; r < n; r++)\n    C[n][r] = C[n-1][r-1] + C[n-1][r];\n}"
     },
-    "contohSoalId": "p01-24"
+    "contohSoalId": "p01-24",
+    "cekCepat": [
+      {
+        "tanya": "Berapa banyak himpunan bagian dari $\\{1, 2, 3, 4, 5\\}$ yang beranggota tepat 2? Berapa seluruh himpunan bagiannya?",
+        "jawab": "$\\binom{5}{2} = 10$ himpunan bagian beranggota 2, dan seluruhnya $2^5 = 32$ (jumlah satu baris segitiga Pascal)."
+      }
+    ]
   }
 ]

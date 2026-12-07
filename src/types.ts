@@ -34,6 +34,13 @@ export interface Materi {
   isi: string; // Markdown sederhana + LaTeX dalam $...$
   kode?: { pascal?: string; cpp?: string };
   contohSoalId?: string;
+  cekCepat?: CekCepat[]; // pertanyaan singkat untuk mengecek pemahaman kartu ini
+}
+
+/** Pertanyaan cek cepat: dijawab di kepala/kertas, lalu jawabannya dibuka. Markdown sederhana + $LaTeX$. */
+export interface CekCepat {
+  tanya: string;
+  jawab: string; // jawaban + alasan singkat
 }
 
 export type Opsi = 'A' | 'B' | 'C' | 'D' | 'E';
@@ -42,6 +49,17 @@ export const DAFTAR_OPSI: Opsi[] = ['A', 'B', 'C', 'D', 'E'];
 export type Tingkat = 'mudah' | 'sedang' | 'sulit';
 export type TipeSoal = 'pg' | 'telusur-kode';
 export type StatusKunci = 'resmi' | 'terverifikasi-sendiri' | 'perlu-cek';
+
+/** Diagram Venn 2 atau 3 himpunan untuk pembahasan. */
+export interface DataVenn {
+  himpunan: string[]; // 2 atau 3 label, urutannya = huruf A, B, C. Label boleh berisi LaTeX inline $...$
+  // Kunci daerah = huruf himpunan yang MEMUAT daerah itu, urut alfabet: "A", "B", "AB", "C", "AC", "BC", "ABC".
+  // "luar" = di semesta tapi di luar semua himpunan. Nilai = angka banyak anggota, atau teks pendek (mis. "x", "?", "12-x").
+  // Daerah yang tidak disebut tidak diberi label (dibiarkan kosong).
+  daerah: Partial<Record<string, number | string>>;
+  semesta?: string; // label persegi semesta, mis. "S = {1..100}" atau "S (40 siswa)"
+  sorot?: string[]; // kunci daerah yang diarsir (mis. yang ditanyakan soal)
+}
 
 export interface Soal {
   id: string; // contoh: "p01-07"
@@ -57,6 +75,7 @@ export interface Soal {
   kunci: Opsi;
   petunjuk?: string;
   pembahasan: string;
+  venn?: DataVenn;
   catatan?: string; // soal ambigu / data janggal
   statusKunci: StatusKunci;
   labelSumberLain?: string[]; // soal yang sama muncul di paket lain
@@ -66,7 +85,7 @@ export interface Soal {
 
 // ===== Progres (ditulis aplikasi, disimpan di IndexedDB) =====
 
-export type ModeSesi = 'latihan' | 'simulasi' | 'ulasan';
+export type ModeSesi = 'latihan' | 'simulasi' | 'ulasan' | 'belajar'; // belajar = cek pemahaman satu subtopik
 
 export interface AturanSkor {
   benar: number;
@@ -108,7 +127,7 @@ export interface JadwalUlasan {
 }
 
 export interface Catatan {
-  kunci: string; // "soal:p01-07" atau "materi:m-md-logika"
+  kunci: string; // "soal:p01-07" atau "materi:md-logika" (ringkasan subtopik dengan kata-kata sendiri)
   isi: string;
   diubah: number;
 }
@@ -143,12 +162,28 @@ export interface RingkasanPeriode {
 
 export type JenisPeriode = 'hari' | 'minggu' | 'bulan';
 
+export type NadaPesan = 'baik' | 'perhatian' | 'info';
+
+export interface PesanInsight {
+  nada: NadaPesan;
+  teks: string;
+  aksi?: { label: string; ke: string }; // tautan langkah lanjutan, mis. ke /belajar/md-logika
+}
+
+export interface HariAktivitas {
+  tanggal: number; // epoch ms awal hari lokal
+  dijawab: number;
+  benar: number;
+}
+
 export interface Insight {
   jenis: JenisPeriode;
   ini: RingkasanPeriode;
   lalu: RingkasanPeriode;
   target: number; // target soal untuk periode ini
-  pesan: string[];
+  kesimpulan: PesanInsight; // satu kalimat utama
+  pesan: PesanInsight[];
+  perHari: HariAktivitas[]; // kosong untuk periode 'hari'
 }
 
 export type FaseBelajar = 'fondasi' | 'pendalaman' | 'simulasi' | 'pemantapan';
@@ -174,6 +209,23 @@ export interface IndikatorEvaluasi {
   nilai: string; // teks yang ditampilkan, mis. "4 dari 5 hari"
   skor: number | null; // 0–100, null = belum ada data
   catatan: string;
+}
+
+// ===== Penguasaan materi (dihitung dari baca, catatan, sesi belajar, jawaban) =====
+
+/** belum → dibaca → paham (lulus cek pemahaman) → mahir (akurasi latihan ≥ 80%); perlu-ulang = akurasi terbaru jatuh. */
+export type TahapPenguasaan = 'belum' | 'dibaca' | 'paham' | 'mahir' | 'perlu-ulang';
+
+export interface PenguasaanSubtopik {
+  id: string;
+  tahap: TahapPenguasaan;
+  kartuDibaca: number;
+  kartuTotal: number;
+  adaSoal: boolean;
+  adaRingkasan: boolean;
+  cekTerakhir: { benar: number; total: number; lulus: boolean; waktu: number } | null;
+  dijawab: number; // jawaban terbaru yang dihitung (maks. 10)
+  akurasi: number | null;
 }
 
 export interface Evaluasi {

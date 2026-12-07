@@ -41,7 +41,7 @@ src/lib/            LOGIKA MURNI tanpa React/DOM; wajib punya uji
                     (insight.ts: insight hari/minggu/bulan, jadwal mingguan, evaluasi efektivitas;
                      cadangan.ts: format file cadangan versi 2)
 src/components/     Teks (Markdown + KaTeX), KartuSoal, Pengerjaan, BilahAkurasi
-src/pages/          Dasbor, Materi, Latihan, Simulasi, Ulasan, Rencana, Hasil, Sumber, Cari, Pengaturan
+src/pages/          Dasbor, Materi, Belajar, Latihan, Simulasi, Ulasan, Rencana, Hasil, Sumber, Cari, Pengaturan
 scripts/            validasi-konten.ts
 tests/              lib.test.ts (node:assert, dijalankan dengan tsx)
 ```
@@ -87,7 +87,7 @@ Soal (`content/soal/paket-NN.json`):
 - `labelSumberLain` wajib disertai `nomorSumberLain` (nomor soal itu di paket lain), supaya Simulasi "urutan asli" lengkap. Validasi menolak paket yang nomornya ganda atau bolong.
 - `dataCacat: true` hanya untuk soal `perlu-cek` yang datanya di PDF tidak konsisten (tidak ada jawaban sah); soal itu tidak dipakai di Simulasi (acak maupun urutan asli), tetap ada di Latihan.
 - `sumberId` harus ada di `content/sumber.json`; `subtopikId` harus ada di `content/topik.json`.
-- Renderer `Teks` hanya mendukung paragraf, baris baru, daftar `- `, `**tebal**`, `` `kode` ``, dan `$LaTeX$`. Jangan memakai tabel, heading, atau `$$...$$` di konten.
+- Renderer `Teks` hanya mendukung paragraf, baris baru, daftar `- `, `**tebal**`, `*miring*` (bintang menempel ke kata; `2 * 3` tidak terpengaruh), `` `kode` ``, dan `$LaTeX$`. Jangan memakai tabel, heading, atau `$$...$$` di konten.
 - Dalam JSON, backslash LaTeX harus ditulis ganda: `\\frac`, `\\binom`.
 - `gambar` (opsional) berisi path di `public/`, contoh `public/gambar/paket-05/`. Gambar raster diambil dengan mengekstrak objek gambar yang tertanam; gambar vektor (papan, labirin) dirender dari perintah gambar halaman PDF (renderer Python stdlib → SVG → PNG lewat Chrome headless). Tetap tulis isi gambar dalam `teks` (misalnya daftar sisi graf) jika memungkinkan.
 
@@ -128,7 +128,7 @@ Urutan belajar: `md` → `tb` → `aa` → `al` → `pa` → `gr` → `sd`, lalu
 
 - ✅ Semua soal dari semua paket yang ada (1–11, 13–15): 418 soal + kunci + pembahasan (Paket 10 no. 19 memakai entri p03-24, Paket 13 no. 1 memakai entri p01-30). Status: 352 `resmi`, 62 `terverifikasi-sendiri`, 4 `perlu-cek` (alasan di `catatan`). Keputusan pengguna (5 Des 2026): p05-12 (12) & p05-25 (26) tetap memakai kunci web walau beda dari pembahasan resmi; p03-06 & p06-06 `dataCacat` (keluar dari Simulasi); p03-13, p10-30, p11-14 asumsinya ditulis di teks soal sehingga tidak ambigu lagi
 - ℹ️ Pembahasan resmi Paket N ada di akhir PDF Paket N+1 ("PEMBAHASAN PAKET N"), jadi kuncinya `resmi`. Pengecualian: Paket 11 tidak punya kunci resmi (Paket 12 tidak ada), jadi tiap pembahasannya diberi "Cek silang" (dua cara yang hasilnya sama); Paket 15 di **Paket 15 +PEMBAHASAN**
-- ✅ 48 kartu materi untuk 7 topik: md 12, tb 5, aa 4, al 14 (termasuk panduan Pascal ↔ C++ untuk OSN-K), pa 5, gr 5, sd 3. Topik `sd` belum punya soal di sumber mana pun
+- ✅ 48 kartu materi untuk 7 topik: md 12, tb 5, aa 4, al 14 (termasuk panduan Pascal ↔ C++ untuk OSN-K), pa 5, gr 5, sd 3. Topik `sd` belum punya soal di sumber mana pun. Gaya kartu: arti → kenapa rumusnya begitu → contoh kecil (angka dicek brute force) → jebakan; 6 kartu MD awal (logika, kesimpulan, himpunan, permutasi, kombinasi, peluang) ditulis ulang dengan gaya ini (5 Des 2026); 5 kartu `al` (percabangan, perulangan, array, pencarian, pengurutan) ditambah contoh telusur + alasan (hasil disimulasikan). Setiap kartu (48) punya `cekCepat` (field opsional `{tanya, jawab}[]`, divalidasi termasuk `$` ganjil & karakter kontrol), tampil di Materi dan langkah Pahami; jawabannya dicek brute force
 - ✅ Gamifikasi UI (tanpa dependensi baru): XP, level, streak, combo, 12 lencana, bintang hasil (`src/lib/gamifikasi.ts`); konfeti & suara Web Audio (`src/efek.ts`, bisa dimatikan di Pengaturan, tersimpan di `pengaturan.efek`)
 - ✅ Halaman Rencana: hitung mundur OSN-K (tanggal bisa diubah; bawaan perkiraan 17 Juni 2027), info format resmi, insight hari/minggu/bulan, evaluasi efektivitas 28 hari (6 indikator), jadwal per minggu sampai hari H (fondasi → pendalaman → simulasi → pemantapan)
 - ✅ Tab C++/Pascal di contoh kode Materi (pilihan tersimpan di `pengaturan.bahasaKode`, bawaan C++ karena OSN-K sekarang memakai C++)
@@ -141,6 +141,10 @@ Urutan belajar: `md` → `tb` → `aa` → `al` → `pa` → `gr` → `sd`, lalu
 - ✅ P1 catatan pribadi per soal (`src/components/CatatanSoal.tsx`): muncul setelah jawaban ditampilkan (tidak saat simulasi berjalan), simpan otomatis, daftar "Catatanmu" di Ulasan
 - ✅ P1 kode berwarna + nomor baris (P0) tanpa dependensi: tokenizer C++/Pascal di `src/lib/warnaKode.ts`, tampilan `src/components/BlokKode.tsx` (dipakai di Materi dan soal telusur-kode; nomor baris tidak ikut tersalin). Semua P1 di tabel PRD selesai; impor paket terpenuhi lewat `content/*.json` + `npm run validasi`
 - ✅ Performa muat: semua halaman kecuali Dasbor di-lazy-load (`App.tsx`), jadi KaTeX baru dimuat saat Materi/soal dibuka; `vite.config.ts` memecah chunk `vendor-react`, `vendor-katex`, `vendor-dexie`, `konten` (hash tetap saat kode aplikasi berubah). Font KaTeX `.ttf`/`.woff` tidak di-precache (cukup `.woff2`)
+- ✅ Diagram Venn di pembahasan (aturan PRD inklusi–eksklusi): field opsional `venn` di soal (`DataVenn` di `types.ts`), logika + validasi di `src/lib/venn.ts`, SVG di `src/components/DiagramVenn.tsx` (2/3 himpunan, daerah `sorot` diarsir). Terisi di 12 soal (md-himpunan kecuali p01-14 yang daerahnya tak tentu, plus p01-30, p02-30, p07-08, p15-07, p13-12, p13-13); angka tiap daerah dicek brute force
+- ✅ Belajar dulu sebelum latihan (5 Des 2026): halaman `/belajar/:subtopikId` (`src/pages/Belajar.tsx`) 4 langkah: pahami kartu → contoh terbimbing (`contohSoalId`) → ringkasan kata sendiri (catatan `materi:<subtopikId>`) → cek pemahaman 3 soal termudah (sesi mode `belajar`, lulus ≥ 2/3, salah masuk Ulasan). Tahap per subtopik di `src/lib/penguasaan.ts` (belum/dibaca/paham/mahir/perlu-ulang), hook `usePenguasaan`. Dipakai di Materi (status + tombol Belajar), Latihan (pengingat, tidak memblokir), Dasbor (langkah berikutnya), Ulasan (materi perlu diulang + ringkasanmu), dan pembahasan soal (kartu materi terbuka otomatis saat salah)
+- ✅ Insight Rencana lebih mudah dibaca: `buatInsight` menghasilkan `kesimpulan` + `pesan` bernada (baik/perhatian/info, dengan tautan aksi) + `perHari`; UI: banner kesimpulan, bilah target, perubahan ▲/▼ berwarna, grafik soal per hari, bilah akurasi per topik, evaluasi dengan cincin skor + saran di atas + status per indikator
+- ℹ️ Effect React wajib pakai kurung kurawal jika memanggil `scrollIntoView` (Chrome baru mengembalikan Promise → crash "destroy is not a function")
 - ℹ️ Kolom isi di `Pengerjaan` memakai `minmax(0,1fr)` agar baris kode panjang digulir di dalam blok kode, bukan melebarkan halaman di HP
 
 ## 9. Cara menjawab

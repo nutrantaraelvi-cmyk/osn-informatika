@@ -296,7 +296,8 @@
     "petunjuk": "Jumlahan 40, 40, dan 48 menghitung seseorang sekali untuk setiap jenis soal yang disukai.",
     "pembahasan": "Jumlah keanggotaan ketiga himpunan adalah $40+40+48=128$. Peserta yang suka satu jenis menyumbang 50 dan yang suka tiga jenis menyumbang $3\\cdot4=12$. Sisanya 66 keanggotaan berasal dari peserta yang masing-masing menyukai dua jenis. Jumlah pesertanya $66/2=33$.\n\n**Cek silang (Paket 11 tidak punya kunci resmi):** soal ini diselesaikan dua kali dengan cara berbeda, yaitu penalaran langkah demi langkah di atas dan pengecekan ulang dengan program atau pembuktian terpisah. Keduanya memberi jawaban yang sama: **33**.",
     "catatan": "Dicek dua kali (render PDF asli + program brute force, Des 2026): kunci terbukti benar. Brute force semua isi diagram Venn: satu-satunya kemungkinan 33. Catatan sebelumnya: Opsi asli adalah 34, 46, 56, 58, dan 60. Hasil 33 tidak tersedia, jadi opsi A pada latihan ini diisi 33.",
-    "statusKunci": "terverifikasi-sendiri"
+    "statusKunci": "terverifikasi-sendiri",
+    "venn": {"himpunan":["Kombinatorika (40)","Teori bilangan (40)","Teka-teki silang (48)"],"daerah":{"ABC":4,"luar":13},"semesta":"100 peserta","sorot":["AB","AC","BC"]}
   },
   {
     "id": "p11-22",
@@ -311,7 +312,8 @@
     "petunjuk": "Mulai dari semua penyuka kombinatorika. Keluarkan dua kelompok yang tidak diminta.",
     "pembahasan": "Dari 40 penyuka kombinatorika, keluarkan 14 yang hanya menyukai kombinatorika dan 4 yang menyukai ketiganya. Sisanya $40-14-4=22$ peserta, yaitu gabungan dari dua irisan eksklusif yang diminta.\n\n**Cek silang (Paket 11 tidak punya kunci resmi):** soal ini diselesaikan dua kali dengan cara berbeda, yaitu penalaran langkah demi langkah di atas dan pengecekan ulang dengan program atau pembuktian terpisah. Keduanya memberi jawaban yang sama: **22**.",
     "catatan": "Dicek dua kali (render PDF asli + program brute force, Des 2026): kunci terbukti benar. Brute force semua isi diagram Venn: satu-satunya kemungkinan 22. Catatan sebelumnya: Opsi asli adalah 12, 14, 16, 18, dan 20. Hasil 22 tidak tersedia, jadi opsi A pada latihan ini diisi 22.",
-    "statusKunci": "terverifikasi-sendiri"
+    "statusKunci": "terverifikasi-sendiri",
+    "venn": {"himpunan":["Kombinatorika (40)","Teori bilangan (40)","Teka-teki silang (48)"],"daerah":{"A":14,"ABC":4},"semesta":"100 peserta","sorot":["AB","AC"]}
   },
   {
     "id": "p11-23",
@@ -325,7 +327,8 @@
     "kunci": "C",
     "petunjuk": "Dari 128 keanggotaan, kurangi hitungan ganda agar tiap penyuka dihitung sekali.",
     "pembahasan": "Dalam jumlah $40+40+48=128$, tiap penyuka tepat dua dihitung satu kali berlebih dan tiap penyuka tiga dihitung dua kali berlebih. Jadi jumlah yang menyukai setidaknya satu adalah $128-31-2\\cdot4=89$. Dari 100 peserta, $100-89=11$ tidak menyukai satu pun.\n\n**Cek silang (Paket 11 tidak punya kunci resmi):** soal ini diselesaikan dua kali dengan cara berbeda, yaitu penalaran langkah demi langkah di atas dan pengecekan ulang dengan program atau pembuktian terpisah. Keduanya memberi jawaban yang sama: **11**.",
-    "statusKunci": "terverifikasi-sendiri"
+    "statusKunci": "terverifikasi-sendiri",
+    "venn": {"himpunan":["Kombinatorika (40)","Teori bilangan (40)","Teka-teki silang (48)"],"daerah":{"ABC":4,"luar":11},"semesta":"100 peserta","sorot":["luar"]}
   },
   {
     "id": "p11-24",

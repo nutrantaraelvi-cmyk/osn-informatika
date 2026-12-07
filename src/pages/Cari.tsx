@@ -33,7 +33,7 @@ export default function Cari() {
   return (
     <div className="space-y-4">
       <div className="kartu space-y-3">
-        <h1 className="judul">Cari</h1>
+        <h1 className="text-2xl font-bold">Cari</h1>
         <input
           type="search"
           autoFocus
@@ -69,7 +69,7 @@ export default function Cari() {
             return (
               <li key={h.id}>
                 <Link to={`/materi/${subtopikKeTopik.get(m.subtopikId)}#${m.id}`} className="kartu block space-y-1 hover:border-indigo-400">
-                  <p className="text-xs text-slate-500">📚 Materi · {namaSubtopik.get(m.subtopikId)}</p>
+                  <p className="text-xs text-slate-500">Materi, {namaSubtopik.get(m.subtopikId)}</p>
                   <p className="font-semibold">{m.judul}</p>
                   <p className="text-sm text-slate-600 dark:text-slate-400">{h.cuplikan}</p>
                 </Link>
@@ -80,7 +80,7 @@ export default function Cari() {
           return (
             <li key={h.id} className="kartu space-y-2">
               <p className="text-xs text-slate-500">
-                🎯 {sumberById.get(s.sumberId)?.judul} no. {s.nomorAsli} · {namaSubtopik.get(s.subtopikId)} · {s.tingkat} · <code>{s.id}</code>
+                {sumberById.get(s.sumberId)?.judul} no. {s.nomorAsli} · {namaSubtopik.get(s.subtopikId)} · {s.tingkat} · <code>{s.id}</code>
               </p>
               <p className="text-base">{h.cuplikan}</p>
               <button className="tombol-2 text-sm" onClick={() => kerjakan(s)}>Kerjakan soal ini</button>

@@ -53,6 +53,7 @@ export default function Pengaturan() {
 
   return (
     <div className="max-w-xl space-y-6">
+      <h1 className="text-2xl font-bold">Pengaturan</h1>
       <section className="kartu space-y-3">
         <h2 className="judul">Aturan skor</h2>
         <div className="grid grid-cols-3 gap-2">
@@ -85,8 +86,8 @@ export default function Pengaturan() {
 
       <section className="kartu space-y-3">
         <h2 className="judul">Efek seru</h2>
-        <Sakelar label="🔊 Suara saat menjawab" nyala={efek.suara} onUbah={(v) => ubahEfek({ ...efek, suara: v })} />
-        <Sakelar label="🎉 Konfeti & perayaan" nyala={efek.animasi} onUbah={(v) => ubahEfek({ ...efek, animasi: v })} />
+        <Sakelar label="Suara saat menjawab" nyala={efek.suara} onUbah={(v) => ubahEfek({ ...efek, suara: v })} />
+        <Sakelar label="Konfeti dan perayaan" nyala={efek.animasi} onUbah={(v) => ubahEfek({ ...efek, animasi: v })} />
         <button className="tombol-2" onClick={() => { bunyi('combo'); konfeti(100); }}>Coba efeknya</button>
         <p className="text-xs text-slate-500">Matikan suara saat belajar di tempat umum. Animasi otomatis berkurang jika perangkat diatur "kurangi gerakan".</p>
       </section>

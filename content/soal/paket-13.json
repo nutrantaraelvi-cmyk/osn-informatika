@@ -155,7 +155,8 @@
     "kunci": "B",
     "petunjuk": "Cari pasangan jawaban yang hanya cocok dengan satu bilangan.",
     "pembahasan": "Dua pertanyaan pertama membagi bilangan menjadi empat kelompok:\n\n- Prima dan ganjil: 3, 5, 7.\n- Prima dan genap: 2.\n- Bukan prima dan ganjil: 1, 9.\n- Bukan prima dan genap: 4, 6, 8, 10.\n\nSatu-satunya kelompok beranggota satu adalah prima dan genap, sehingga bilangan itu 2.",
-    "statusKunci": "resmi"
+    "statusKunci": "resmi",
+    "venn": {"himpunan":["Prima","Ganjil"],"daerah":{"A":"2","B":"1,9","AB":"3,5,7","luar":"4,6,8,10"},"semesta":"1 sampai 10","sorot":["A"]}
   },
   {
     "id": "p13-13",
@@ -169,7 +170,8 @@
     "kunci": "E",
     "petunjuk": "Periksa kelompok berdasarkan dua pertanyaan pertama, lalu lihat kelompok mana yang bisa menyisakan satu calon dengan pertanyaan ketiga.",
     "pembahasan": "Dua pertanyaan pertama membagi bilangan menjadi empat kelompok:\n\n- Prima dan ganjil: 3, 5, 7.\n- Prima dan genap: 2.\n- Bukan prima dan ganjil: 1, 9.\n- Bukan prima dan genap: 4, 6, 8, 10.\n\nKelompok prima genap sudah tunggal sebelum pertanyaan ketiga, jadi 2 gugur. Pada kelompok prima ganjil tak ada nama yang berawalan S, dan pada kelompok bukan prima ganjil kedua nama (satu, sembilan) berawalan S. Pada kelompok bukan prima genap, hanya sepuluh berawalan S. Maka jawabannya 10.",
-    "statusKunci": "resmi"
+    "statusKunci": "resmi",
+    "venn": {"himpunan":["Prima","Ganjil"],"daerah":{"A":"2","B":"1,9","AB":"3,5,7","luar":"4,6,8,10"},"semesta":"1 sampai 10","sorot":["luar"]}
   },
   {
     "id": "p13-14",

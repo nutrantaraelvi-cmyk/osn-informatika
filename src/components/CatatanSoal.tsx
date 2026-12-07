@@ -48,7 +48,7 @@ export function CatatanSoal({ soalId }: { soalId: string }) {
         aria-controls={id}
         onClick={() => setDibuka(!terbuka)}
       >
-        📝 Catatan
+        Catatan
       </button>
       <div id={id} hidden={!terbuka}>
         <textarea

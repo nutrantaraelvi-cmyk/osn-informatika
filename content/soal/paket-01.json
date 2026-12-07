@@ -238,7 +238,8 @@
     "kunci": "B",
     "petunjuk": "$|A \\cup B| = |A| + |B| - |A \\cap B|$",
     "pembahasan": "$N = 13 + 19 - 4 + 1 = 29$.",
-    "statusKunci": "resmi"
+    "statusKunci": "resmi",
+    "venn": {"himpunan":["Suka Aritmetika","Suka Algoritma"],"daerah":{"A":9,"B":15,"AB":4,"luar":1},"semesta":"N siswa"}
   },
   {
     "id": "p01-13",
@@ -258,7 +259,8 @@
     "kunci": "B",
     "petunjuk": "Cari jumlah irisan berpasangan dengan inklusi–eksklusi 3 himpunan.",
     "pembahasan": "$|A \\cup B \\cup C| = 92 = 169 - \\Sigma_2 + 10$, sehingga $\\Sigma_2 = 87$. $\\Sigma_2$ = (tepat dua) + 3·(ketiganya), jadi tepat dua = 87 − 30 = 57. Lebih dari satu = 57 + 10 = 67.",
-    "statusKunci": "resmi"
+    "statusKunci": "resmi",
+    "venn": {"himpunan":["Mi rebus (54)","Rendang (45)","Ayam goreng (70)"],"daerah":{"ABC":10,"luar":8},"semesta":"100 siswa","sorot":["AB","AC","BC","ABC"]}
   },
   {
     "id": "p01-14",
@@ -606,6 +608,7 @@
     "labelSumberLain": [
       "paket-13"
     ],
-    "statusKunci": "resmi"
+    "statusKunci": "resmi",
+    "venn": {"himpunan":["Habis dibagi 2","Habis dibagi 3","Habis dibagi 5"],"daerah":{"A":267,"B":134,"C":67,"AB":133,"AC":67,"BC":33,"ABC":33,"luar":266},"semesta":"1 sampai 1000","sorot":["luar"]}
   }
 ]

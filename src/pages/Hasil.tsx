@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { db } from '../db';
 import { soalById, topik } from '../content';
 import { hitungSkor } from '../lib/skor';
@@ -22,6 +22,7 @@ export default function Hasil() {
   if (!data) return null;
   const { sesi, jawaban } = data;
   if (!sesi) return <p>Sesi tidak ditemukan.</p>;
+  if (sesi.mode === 'simulasi' && sesi.selesai == null) return <Navigate to={`/simulasi?sesi=${sesiId}`} replace />;
 
   const soal = sesi.soalIds.map((id) => soalById.get(id)).filter((s): s is Soal => !!s);
   const pilihan = Object.fromEntries(jawaban.map((j) => [j.soalId, j.pilihan]));
@@ -42,10 +43,13 @@ export default function Hasil() {
         xp={xp}
         baruSelesai={!!sesi.selesai && Date.now() - sesi.selesai < 15000}
       >
-        <p className="text-sm opacity-90">
-          ✅ {r.benar} benar · ❌ {r.salah} salah · ⬜ {r.kosong} kosong{durasi != null && ` · ⏱️ ${durasi} menit`}
-        </p>
-        {salah.length > 0 && <p className="text-sm opacity-80">{salah.length} soal salah sudah masuk antrean Ulasan. Kesempatan menebusnya! 🔁</p>}
+        <dl className="grid grid-cols-4 divide-x divide-slate-200 border-t border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+          <Rincian label="Benar" nilai={r.benar} warna="text-emerald-600 dark:text-emerald-400" />
+          <Rincian label="Salah" nilai={r.salah} warna="text-rose-600 dark:text-rose-400" />
+          <Rincian label="Kosong" nilai={r.kosong} />
+          <Rincian label="Menit" nilai={durasi ?? '–'} />
+        </dl>
+        {salah.length > 0 && <p className="border-t border-slate-200 px-5 py-3 text-sm text-slate-500 dark:border-slate-800">{salah.length} soal yang salah sudah masuk antrean Ulasan.</p>}
       </KartuHasil>
 
       <section className="kartu space-y-3">
@@ -61,19 +65,28 @@ export default function Hasil() {
       </section>
 
       <div className="flex flex-wrap gap-2">
-        <Link className="tombol" to="/">🏠 Kembali ke Dasbor</Link>
-        <Link className="tombol-2" to="/latihan?adaptif=1">⚡ Latihan lagi</Link>
+        <Link className="tombol" to="/latihan?adaptif=1">Latihan lagi</Link>
+        <Link className="tombol-2" to="/">Kembali ke Dasbor</Link>
       </div>
     </div>
   );
 }
 
 const PESAN = [
-  'Jangan menyerah! Setiap pembahasan yang kamu baca membuatmu lebih kuat. 💪',
-  'Awal yang bagus! Baca pembahasan, lalu coba lagi. 📖',
-  'Hampir! Sedikit lagi menuju target 80%. 🔥',
-  'Luar biasa! Kamu siap tempur! 🏆',
+  'Baca pembahasan di bawah, lalu coba lagi lewat Ulasan.',
+  'Awal yang cukup. Pelajari soal yang salah, lalu ulangi.',
+  'Hampir mencapai target 80%.',
+  'Target 80% tercapai di sesi ini.',
 ];
+
+function Rincian({ label, nilai, warna = '' }: { label: string; nilai: number | string; warna?: string }) {
+  return (
+    <div className="px-3 py-3 text-center sm:px-5">
+      <dd className={`text-xl font-bold tabular-nums ${warna}`}>{nilai}</dd>
+      <dt className="text-xs text-slate-500">{label}</dt>
+    </div>
+  );
+}
 
 /** Angka yang berhitung naik dari 0 ke target. */
 function useHitungNaik(target: number, ms = 1000) {
@@ -118,23 +131,30 @@ function KartuHasil(props: {
   }, [baruSelesai, nBintang]);
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-center text-white shadow-xl shadow-indigo-500/20">
-      <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-      <p className="text-sm uppercase tracking-widest opacity-80">Hasil {mode}</p>
-      <div className="my-3 flex justify-center gap-2 text-5xl">
-        {[0, 1, 2].map((i) => (
-          <span key={i} className="anim-bintang" style={{ animationDelay: `${300 + i * 250}ms` }}>
-            {i < nBintang ? '⭐' : <span className="opacity-30 grayscale">⭐</span>}
-          </span>
-        ))}
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap items-end justify-between gap-4 p-5 sm:p-6">
+        <div>
+          <p className="text-sm capitalize text-slate-500">Hasil {mode}</p>
+          <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-tight sm:text-6xl">
+            {skorTampil}
+            <span className="text-2xl font-semibold text-slate-400"> / {skorMaks}</span>
+          </p>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{PESAN[nBintang]}</p>
+        </div>
+        <div className="sm:text-right">
+          <div className="flex gap-1.5 sm:justify-end" role="img" aria-label={`${nBintang} dari 3 bintang`}>
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className={`bulatan anim-bintang h-7 w-7 ${i < nBintang ? 'bulatan-isi' : 'border-slate-300 dark:border-slate-700'}`}
+                style={{ animationDelay: `${300 + i * 200}ms` }}
+              />
+            ))}
+          </div>
+          <p className="mt-2 text-sm font-semibold tabular-nums text-indigo-600 dark:text-indigo-400">+{xpTampil} XP</p>
+        </div>
       </div>
-      <p className="text-5xl font-black tabular-nums">
-        {skorTampil}
-        <span className="text-2xl font-semibold opacity-70"> / {skorMaks}</span>
-      </p>
-      <p className="mt-2 font-semibold">{PESAN[nBintang]}</p>
-      <div className="mt-3 space-y-1">{children}</div>
-      <p className="mx-auto mt-4 w-fit rounded-full bg-white/15 px-4 py-1 text-sm font-semibold">✨ +{xpTampil} XP dari sesi ini</p>
+      {children}
     </section>
   );
 }

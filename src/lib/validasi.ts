@@ -1,4 +1,5 @@
 import { DAFTAR_OPSI, type Materi, type Soal, type Sumber, type Topik } from '../types';
+import { periksaVenn } from './venn';
 
 /** Periksa konsistensi seluruh konten. Mengembalikan daftar pesan galat (kosong = lolos). */
 export function validasiKonten(
@@ -39,6 +40,7 @@ export function validasiKonten(
     if (new Set(isiOpsi).size !== isiOpsi.length) galat.push(`${p}: ada opsi yang isinya sama`);
     if (!s.teks?.trim()) galat.push(`${p}: teks kosong`);
     if (!s.pembahasan?.trim()) galat.push(`${p}: pembahasan kosong`);
+    if (s.venn !== undefined) galat.push(...periksaVenn(s.venn).map((pesan) => `${p}: venn ${pesan}`));
     if (s.tipe === 'telusur-kode' && !s.kode) galat.push(`${p}: soal telusur kode tanpa kode`);
     for (const g of s.gambar ?? []) {
       if (!/^gambar\/[\w./-]+\.(png|jpe?g|svg|webp)$/.test(g)) galat.push(`${p}: path gambar "${g}" tidak valid`);
@@ -82,6 +84,13 @@ export function validasiKonten(
     if (!idSub.has(m.subtopikId)) galat.push(`${p}: subtopikId "${m.subtopikId}" tidak dikenal`);
     if (!idSumber.has(m.sumberId)) galat.push(`${p}: sumberId "${m.sumberId}" tidak dikenal`);
     if (m.contohSoalId && !idSoal.has(m.contohSoalId)) galat.push(`${p}: contohSoalId "${m.contohSoalId}" tidak ada`);
+    m.cekCepat?.forEach((c, i) => {
+      if (!c.tanya?.trim() || !c.jawab?.trim()) galat.push(`${p}: cekCepat ke-${i + 1} harus punya tanya dan jawab`);
+    });
+    for (const [bagian, teks] of [['isi', m.isi], ...(m.cekCepat ?? []).flatMap((c, i) => [[`cekCepat ke-${i + 1}`, `${c.tanya ?? ''}${c.jawab ?? ''}`]])]) {
+      if ((teks.split('$').length - 1) % 2 !== 0) galat.push(`${p}: ${bagian} jumlah tanda $ ganjil (LaTeX tidak tertutup)`);
+      if (/[\u0000-\u0009\u000B-\u001F]/.test(teks)) galat.push(`${p}: ${bagian} ada karakter kontrol (backslash LaTeX harus ditulis ganda)`);
+    }
   }
   return galat;
 }

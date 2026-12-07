@@ -22,7 +22,7 @@ export function BlokKode({ kode, bahasa, nomorBaris = true, className }: {
   const barisKode = useMemo(() => warnaiKode(kode, bahasa ?? tebakBahasa(kode)), [kode, bahasa]);
 
   return (
-    <pre className={`min-w-0 max-w-full overflow-x-auto rounded-lg bg-slate-900 p-3 text-sm leading-relaxed text-slate-100 ${className ?? ''}`}>
+    <pre className={`min-w-0 max-w-full overflow-x-auto rounded-lg bg-slate-900 p-3 text-sm leading-relaxed text-slate-100 dark:bg-slate-950 dark:ring-1 dark:ring-slate-800 ${className ?? ''}`}>
       <code className="grid w-max grid-flow-col gap-x-3">
         {nomorBaris && (
           <span aria-hidden="true" className="select-none text-right text-slate-400 tabular-nums">
